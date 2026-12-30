@@ -150,6 +150,7 @@ resource "aws_flow_log" "worker" {
 # provides the immutable S3 version and profile. There is intentionally no unsigned fallback.
 variable "signed_release" {
   description = "Manifest of the already signed Lambda ZIP and its trusted profile version."
+  sensitive   = true
   type = object({
     bucket              = string
     key                 = string
