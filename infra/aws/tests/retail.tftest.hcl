@@ -1,0 +1,71 @@
+mock_provider "aws" {}
+
+override_resource {
+  target = aws_iam_role.worker
+  values = { arn = "arn:aws:iam::111111111111:role/lab/retail-worker" }
+}
+override_resource {
+  target = aws_sqs_queue.input
+  values = {
+    arn = "arn:aws:sqs:us-east-1:111111111111:retail-input"
+    id  = "https://sqs.us-east-1.amazonaws.com/111111111111/retail-input"
+  }
+}
+override_resource {
+  target = aws_sqs_queue.dead_letter
+  values = {
+    arn = "arn:aws:sqs:us-east-1:111111111111:retail-dlq"
+    id  = "https://sqs.us-east-1.amazonaws.com/111111111111/retail-dlq"
+  }
+}
+override_resource {
+  target = aws_s3_bucket.input
+  values = {
+    arn = "arn:aws:s3:::retail-test-input"
+    id  = "retail-test-input"
+  }
+}
+override_resource {
+  target = aws_dynamodb_table.results
+  values = { arn = "arn:aws:dynamodb:us-east-1:111111111111:table/retail-results" }
+}
+override_resource {
+  target = aws_cloudwatch_log_group.worker
+  values = { arn = "arn:aws:logs:us-east-1:111111111111:log-group:/aws/lambda/retail-worker" }
+}
+
+variables {
+  aws_account_id = "111111111111"
+  aws_region     = "us-east-1"
+}
+run "retail_guardrails" {
+  command = apply # mock provider only, never AWS
+  assert {
+    condition     = aws_s3_bucket_versioning.input.versioning_configuration[0].status == "Enabled"
+    error_message = "Versioned input is required for replay-safe processing."
+  }
+  assert {
+    condition     = aws_s3_bucket_public_access_block.input.block_public_acls && aws_s3_bucket_public_access_block.input.block_public_policy && aws_s3_bucket_public_access_block.input.ignore_public_acls && aws_s3_bucket_public_access_block.input.restrict_public_buckets
+    error_message = "Input must be private."
+  }
+  assert {
+    condition     = aws_sqs_queue.input.visibility_timeout_seconds >= 6 * aws_lambda_function.worker.timeout
+    error_message = "Visibility timeout should cover Lambda retries."
+  }
+  assert {
+    condition     = jsondecode(aws_sqs_queue.input.redrive_policy).maxReceiveCount == 5
+    error_message = "Failures must reach the DLQ after retries."
+  }
+  assert {
+    condition     = contains(aws_lambda_event_source_mapping.input.function_response_types, "ReportBatchItemFailures")
+    error_message = "Partial batch failures must be enabled."
+  }
+  assert {
+    condition     = aws_iam_role.worker.path == "/lab/" && endswith(aws_iam_role.worker.permissions_boundary, ":policy/lab-bootstrap/lab-boundary")
+    error_message = "Use the existing sandbox role boundary."
+  }
+  assert {
+    condition     = aws_dynamodb_table.results.hash_key == "object_version_id"
+    error_message = "Results must be keyed by immutable object version."
+  }
+}

@@ -1,0 +1,3 @@
+store_id,sku,quantity,unit_price
+store-01,sku-101,2,12.50
+store-02,sku-102,3,4.00

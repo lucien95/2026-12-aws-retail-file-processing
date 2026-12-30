@@ -1,0 +1,1 @@
+PENDING — local architecture.mmd and SVG draft are not a Lucidchart document. Import Mermaid into Lucidchart after authorization, refine to site standards, and use the SVG export.

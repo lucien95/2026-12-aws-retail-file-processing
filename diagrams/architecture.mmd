@@ -1,0 +1,14 @@
+flowchart LR
+  U["Retail store / synthetic CSV"] -->|Upload incoming/*.csv| S["Private versioned S3 bucket"]
+  subgraph A["AWS sandbox account · one region"]
+    S -->|ObjectCreated event| Q["SQS standard queue"]
+    Q -->|Poll, batch, retry| L["Lambda · CSV validation & aggregation"]
+    L -->|Get exact version| S
+    L -->|Conditional PutItem| D["DynamoDB · one result per version"]
+    Q -->|5 failed receives| DL["Dead-letter queue"]
+    L --> CW["CloudWatch logs"]
+    DL -->|Visible messages| AL["CloudWatch alarms"]
+    Q -->|Oldest age| AL
+    R["Scoped Lambda IAM role"] -.-> L
+  end
+  G["GitHub Actions OIDC · approved deployment"] -.-> A

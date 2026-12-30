@@ -1,0 +1,61 @@
+---
+title: Reliable AWS Retail File Processing Pipeline
+slug: aws-retail-file-processing
+summary: Event-driven processing of store CSV exports with retry isolation and version-based duplicate protection.
+category: Serverless & events
+cloud: AWS
+projectType: Real-World Problem
+tier: compact
+kind: lab
+lifecycle: planned
+# executedAt: pending
+# tornDownAt: pending
+# labCostUsd: pending
+services: [Amazon S3, Amazon SQS, AWS Lambda, Amazon DynamoDB, Amazon CloudWatch, AWS IAM]
+problems: [duplicate file events, delayed retail processing, failed message isolation]
+stack: [AWS, Terraform, Python, GitHub Actions]
+skills: [cloud, sre, devops, python, design]
+githubUrl: https://github.com/lucien95/aws-retail-file-processing
+# mediumUrl: pending
+# lucidUrl: pending
+# demo: pending
+publishedAt: 2026-12-29
+featured: false
+# note: Independent reference lab
+problem: Retail stores submit daily synthetic CSV files that need reliable processing despite retries and duplicate notifications.
+constraints:
+  - Sandbox only; no real customer data
+  - Bounded concurrency and file size
+  - Approvals for deployment and publishing
+# architecture: Pending Lucidchart export
+decisions:
+  - title: Buffer with SQS
+    context: Upload bursts and failures require retry isolation.
+    options: [Direct S3 invocation, Standard SQS buffer]
+    decision: Use SQS with partial batch failure reporting and a dead-letter queue.
+    tradeoffs: [Additional queue operations, At-least-once delivery]
+    consequences: Observable backlog and failure isolation; consumers need idempotency.
+  - title: Conditional DynamoDB result
+    context: The same object version may be delivered more than once.
+    options: [In-memory cache, Conditional DynamoDB write]
+    decision: Hash bucket, key and version ID and write one result conditionally.
+    tradeoffs: [Duplicate parsing can still occur]
+    consequences: The result record is atomic; different object versions are separate.
+  - title: Serverless managed services
+    context: Irregular small workloads do not require persistent workers.
+    options: [EC2 worker, Lambda]
+    decision: Use bounded Lambda processing without a VPC or NAT.
+    tradeoffs: [Service quotas and execution limits]
+    consequences: No idle worker; queue and Lambda metrics guide scaling.
+results:
+  - label: Live end-to-end processing and duplicate protection
+    status: not-yet-measured
+failureTest:
+  status: not-yet-run
+differently: []
+# interview: Pending live evidence
+---
+
+## How it was built
+
+NOT YET EXECUTED in AWS. Local implementation and mock tests are separate from live evidence. Deployment is blocked until the sandbox bootstrap is configured and approved.

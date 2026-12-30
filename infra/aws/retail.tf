@@ -1,0 +1,202 @@
+locals {
+  prefix       = "lab-${local.lab.slug}"
+  input_bucket = "${local.prefix}-${var.aws_account_id}-${var.aws_region}"
+  worker_name  = "${local.prefix}-worker"
+}
+
+resource "aws_s3_bucket" "input" {
+  bucket        = local.input_bucket
+  force_destroy = true # Synthetic lab-only data; approved teardown must remove versions.
+}
+resource "aws_s3_bucket_public_access_block" "input" {
+  bucket                  = aws_s3_bucket.input.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+resource "aws_s3_bucket_ownership_controls" "input" {
+  bucket = aws_s3_bucket.input.id
+  rule {
+    object_ownership = "BucketOwnerEnforced"
+  }
+}
+resource "aws_s3_bucket_versioning" "input" {
+  bucket = aws_s3_bucket.input.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+resource "aws_s3_bucket_server_side_encryption_configuration" "input" {
+  bucket = aws_s3_bucket.input.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+resource "aws_s3_bucket_policy" "tls" {
+  bucket = aws_s3_bucket.input.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "DenyInsecureTransport"
+      Effect    = "Deny"
+      Principal = "*"
+      Action    = "s3:*"
+      Resource  = [aws_s3_bucket.input.arn, "${aws_s3_bucket.input.arn}/*"]
+      Condition = { Bool = { "aws:SecureTransport" = "false" } }
+    }]
+  })
+  depends_on = [aws_s3_bucket_public_access_block.input]
+}
+
+resource "aws_sqs_queue" "dead_letter" {
+  name                      = "${local.prefix}-dlq"
+  message_retention_seconds = 604800
+  sqs_managed_sse_enabled   = true
+}
+resource "aws_sqs_queue" "input" {
+  name                       = "${local.prefix}-input"
+  visibility_timeout_seconds = 180
+  message_retention_seconds  = 86400
+  sqs_managed_sse_enabled    = true
+  redrive_policy = jsonencode({
+    deadLetterTargetArn = aws_sqs_queue.dead_letter.arn
+    maxReceiveCount     = 5
+  })
+}
+resource "aws_sqs_queue_redrive_allow_policy" "dead_letter" {
+  queue_url = aws_sqs_queue.dead_letter.id
+  redrive_allow_policy = jsonencode({
+    redrivePermission = "byQueue"
+    sourceQueueArns   = [aws_sqs_queue.input.arn]
+  })
+}
+resource "aws_sqs_queue_policy" "s3_publish" {
+  queue_url = aws_sqs_queue.input.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "AllowInputBucketNotifications"
+      Effect    = "Allow"
+      Principal = { Service = "s3.amazonaws.com" }
+      Action    = "sqs:SendMessage"
+      Resource  = aws_sqs_queue.input.arn
+      Condition = {
+        ArnEquals    = { "aws:SourceArn" = aws_s3_bucket.input.arn }
+        StringEquals = { "aws:SourceAccount" = var.aws_account_id }
+      }
+    }]
+  })
+}
+resource "aws_s3_bucket_notification" "input" {
+  bucket = aws_s3_bucket.input.id
+  queue {
+    queue_arn     = aws_sqs_queue.input.arn
+    events        = ["s3:ObjectCreated:*"]
+    filter_prefix = "incoming/"
+    filter_suffix = ".csv"
+  }
+  depends_on = [aws_sqs_queue_policy.s3_publish, aws_s3_bucket_versioning.input]
+}
+resource "aws_dynamodb_table" "results" {
+  name         = "${local.prefix}-results"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "object_version_id"
+  attribute {
+    name = "object_version_id"
+    type = "S"
+  }
+  point_in_time_recovery {
+    enabled = true
+  }
+  server_side_encryption {
+    enabled = true
+  }
+}
+resource "aws_cloudwatch_log_group" "worker" {
+  name              = "/aws/lambda/${local.worker_name}"
+  retention_in_days = 7
+}
+resource "aws_iam_role" "worker" {
+  name                 = local.worker_name
+  path                 = "/lab/"
+  permissions_boundary = "arn:aws:iam::${var.aws_account_id}:policy/lab-bootstrap/lab-boundary"
+  assume_role_policy = jsonencode({
+    Version   = "2012-10-17"
+    Statement = [{ Effect = "Allow", Principal = { Service = "lambda.amazonaws.com" }, Action = "sts:AssumeRole" }]
+  })
+}
+resource "aws_iam_role_policy" "worker" {
+  name = "${local.worker_name}-policy"
+  role = aws_iam_role.worker.name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      { Effect = "Allow", Action = ["s3:GetObjectVersion"], Resource = "${aws_s3_bucket.input.arn}/incoming/*" },
+      { Effect = "Allow", Action = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"], Resource = aws_sqs_queue.input.arn },
+      { Effect = "Allow", Action = ["dynamodb:PutItem"], Resource = aws_dynamodb_table.results.arn },
+      { Effect = "Allow", Action = ["logs:CreateLogStream", "logs:PutLogEvents"], Resource = "${aws_cloudwatch_log_group.worker.arn}:*" }
+    ]
+  })
+}
+resource "aws_lambda_function" "worker" {
+  function_name                  = local.worker_name
+  role                           = aws_iam_role.worker.arn
+  handler                        = "handler.lambda_handler"
+  runtime                        = "python3.13"
+  filename                       = "${path.module}/../../app/lambda.zip"
+  source_code_hash               = filebase64sha256("${path.module}/../../app/lambda.zip")
+  timeout                        = 25
+  memory_size                    = 128
+  reserved_concurrent_executions = 5
+  environment {
+    variables = {
+      INPUT_BUCKET  = aws_s3_bucket.input.id
+      RESULTS_TABLE = aws_dynamodb_table.results.name
+    }
+  }
+  depends_on = [aws_iam_role_policy.worker]
+}
+resource "aws_lambda_event_source_mapping" "input" {
+  event_source_arn        = aws_sqs_queue.input.arn
+  function_name           = aws_lambda_function.worker.arn
+  batch_size              = 5
+  function_response_types = ["ReportBatchItemFailures"]
+  scaling_config {
+    maximum_concurrency = 5
+  }
+  depends_on = [aws_iam_role_policy.worker, aws_sqs_queue_redrive_allow_policy.dead_letter]
+}
+resource "aws_cloudwatch_metric_alarm" "dead_letter" {
+  alarm_name          = "${local.prefix}-dead-letter"
+  alarm_description   = "At least one message needs investigation; inspect the DLQ."
+  namespace           = "AWS/SQS"
+  metric_name         = "ApproximateNumberOfMessagesVisible"
+  dimensions          = { QueueName = aws_sqs_queue.dead_letter.name }
+  statistic           = "Maximum"
+  period              = 60
+  evaluation_periods  = 1
+  threshold           = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+}
+resource "aws_cloudwatch_metric_alarm" "age" {
+  alarm_name          = "${local.prefix}-queue-age"
+  alarm_description   = "Oldest message exceeds 5 minutes; inspect throttling and failures."
+  namespace           = "AWS/SQS"
+  metric_name         = "ApproximateAgeOfOldestMessage"
+  dimensions          = { QueueName = aws_sqs_queue.input.name }
+  statistic           = "Maximum"
+  period              = 60
+  evaluation_periods  = 2
+  threshold           = 300
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+}
+output "input_bucket" { value = aws_s3_bucket.input.id }
+output "results_table" { value = aws_dynamodb_table.results.name }
+output "input_queue_url" { value = aws_sqs_queue.input.id }
+output "dead_letter_queue_url" { value = aws_sqs_queue.dead_letter.id }
+output "worker_name" { value = aws_lambda_function.worker.function_name }

@@ -1,0 +1,16 @@
+# Reliable AWS Retail File Processing Pipeline
+
+**lab · reference implementation · NOT YET EXECUTED in AWS.** Local code and tests only. Planned case study: https://www.cloudwithlucien.com/work/aws-retail-file-processing (not live).
+
+Retail stores submit synthetic CSV files. Versioned S3 feeds standard SQS; Lambda validates and aggregates a file; DynamoDB stores one atomic result per object version. CloudWatch logs and queue alarms aid investigation. Invalid events retry and eventually reach a DLQ.
+
+![Local architecture draft](diagrams/architecture.svg)
+
+## Local verification
+- python3 tools/package_lambda.py (rebuild reproducible Lambda ZIP if code changes).
+- PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -t . -v
+- make ci (pinned Docker tools, no cloud credentials).
+- See docs/problem.md, docs/adr/, docs/failure-test.md and docs/interview.md.
+
+## Cloud gate
+Cloud setup pending — plan/apply after lab-bootstrap is applied. Never apply or destroy locally; use the approved GitHub Actions workflows after configuring the sandbox and obtaining Lucien's authorization. No claims of live results, costs or teardown until measured. Lucidchart export pending.
