@@ -6,8 +6,8 @@
 #   repo:lucien95/<repo>:environment:sandbox-ttl:ref:refs/heads/main  (scheduled destroy)
 #   repo:lucien95/<repo>:pull_request:ref:refs/pull/<n>/merge         (plan)
 # GitHub's default subject omits the ref when a job uses an environment, so every lab repo must use
-# the template below. `check` fails unless the template is exactly that and the repo does not use
-# immutable (ID-based) subjects, which the trust policies would not match.
+# the template below. `check` fails unless the template is exactly that and the repo uses
+# its exact immutable owner/repository IDs, which the bootstrap registry must match.
 #
 # Usage: tools/oidc_subject.sh set|check <owner>/<repo>   (needs gh, signed in as the repo admin)
 set -euo pipefail
@@ -20,7 +20,7 @@ if [[ ! "$cmd" =~ ^(set|check)$ ]] || [[ ! "$repo" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9.
 fi
 
 endpoint="repos/$repo/actions/oidc/customization/sub"
-expected='{"use_default":false,"include_claim_keys":["repo","context","ref"]}'
+expected='{"use_default":false,"use_immutable_subject":true,"include_claim_keys":["repo","context","ref"]}'
 
 if [ "$cmd" = set ]; then
   gh api -X PUT "$endpoint" --input - <<< "$expected" > /dev/null
@@ -28,9 +28,9 @@ if [ "$cmd" = set ]; then
 fi
 
 ok=$(gh api "$endpoint" --jq \
-  '(.use_default == false) and (.include_claim_keys == ["repo","context","ref"]) and ((.use_immutable_subject // false) == false)')
+  '(.use_default == false) and (.include_claim_keys == ["repo","context","ref"]) and (.use_immutable_subject == true)')
 if [ "$ok" != "true" ]; then
-  echo "::error::$repo OIDC subject is not repo,context,ref (or uses immutable subjects): lab-bootstrap's AWS roles will refuse it. Run: $0 set $repo" >&2
+  echo "::error::$repo OIDC subject is not repo,context,ref (or lacks immutable subjects): lab-bootstrap's AWS roles will refuse it. Run: $0 set $repo" >&2
   exit 1
 fi
 echo "check: $repo OIDC subject is repo,context,ref"

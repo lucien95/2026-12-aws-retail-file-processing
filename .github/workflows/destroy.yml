@@ -50,21 +50,22 @@ jobs:
         with:
           persist-credentials: false
       - id: detect
-        # No LAB_* variables yet (before lab-bootstrap): ready=false, every cloud job is skipped.
+        # No LAB_* masked settings yet (before lab-bootstrap): ready=false, every cloud job is skipped.
         env:
-          LAB_AWS_ACCOUNT_ID: ${{ vars.LAB_AWS_ACCOUNT_ID }}
-          LAB_AWS_REGION: ${{ vars.LAB_AWS_REGION }}
-          LAB_AWS_STATE_BUCKET: ${{ vars.LAB_AWS_STATE_BUCKET }}
-          LAB_AWS_PLAN_ROLE_ARN: ${{ vars.LAB_AWS_PLAN_ROLE_ARN }}
-          LAB_AWS_APPLY_ROLE_ARN: ${{ vars.LAB_AWS_APPLY_ROLE_ARN }}
-          LAB_AWS_DESTROY_ROLE_ARN: ${{ vars.LAB_AWS_DESTROY_ROLE_ARN }}
-          LAB_GCP_PROJECT_ID: ${{ vars.LAB_GCP_PROJECT_ID }}
-          LAB_GCP_REGION: ${{ vars.LAB_GCP_REGION }}
-          LAB_GCP_STATE_BUCKET: ${{ vars.LAB_GCP_STATE_BUCKET }}
-          LAB_GCP_WIF_PROVIDER: ${{ vars.LAB_GCP_WIF_PROVIDER }}
-          LAB_GCP_PLAN_SA: ${{ vars.LAB_GCP_PLAN_SA }}
-          LAB_GCP_APPLY_SA: ${{ vars.LAB_GCP_APPLY_SA }}
-          LAB_GCP_DESTROY_SA: ${{ vars.LAB_GCP_DESTROY_SA }}
+          LAB_AWS_ACCOUNT_ID: ${{ secrets.LAB_AWS_ACCOUNT_ID }}
+          LAB_AWS_REGION: ${{ secrets.LAB_AWS_REGION }}
+          LAB_AWS_STATE_BUCKET: ${{ secrets.LAB_AWS_STATE_BUCKET }}
+          LAB_AWS_STATE_KMS_KEY_ARN: ${{ secrets.LAB_AWS_STATE_KMS_KEY_ARN }}
+          LAB_AWS_PLAN_ROLE_ARN: ${{ secrets.LAB_AWS_PLAN_ROLE_ARN }}
+          LAB_AWS_APPLY_ROLE_ARN: ${{ secrets.LAB_AWS_APPLY_ROLE_ARN }}
+          LAB_AWS_DESTROY_ROLE_ARN: ${{ secrets.LAB_AWS_DESTROY_ROLE_ARN }}
+          LAB_GCP_PROJECT_ID: ${{ secrets.LAB_GCP_PROJECT_ID }}
+          LAB_GCP_REGION: ${{ secrets.LAB_GCP_REGION }}
+          LAB_GCP_STATE_BUCKET: ${{ secrets.LAB_GCP_STATE_BUCKET }}
+          LAB_GCP_WIF_PROVIDER: ${{ secrets.LAB_GCP_WIF_PROVIDER }}
+          LAB_GCP_PLAN_SA: ${{ secrets.LAB_GCP_PLAN_SA }}
+          LAB_GCP_APPLY_SA: ${{ secrets.LAB_GCP_APPLY_SA }}
+          LAB_GCP_DESTROY_SA: ${{ secrets.LAB_GCP_DESTROY_SA }}
           ROLES: ${{ github.event_name == 'schedule' && 'destroy' || 'apply' }}
         run: python3 tools/lab_settings.py detect --roles "$ROLES" >> "$GITHUB_OUTPUT"
       - id: ttl
@@ -119,17 +120,18 @@ jobs:
       matrix:
         cloud: ${{ fromJSON(needs.detect.outputs.clouds) }}
     env:
-      LAB_AWS_ACCOUNT_ID: ${{ vars.LAB_AWS_ACCOUNT_ID }}
-      LAB_AWS_REGION: ${{ vars.LAB_AWS_REGION }}
-      LAB_AWS_STATE_BUCKET: ${{ vars.LAB_AWS_STATE_BUCKET }}
-      LAB_GCP_PROJECT_ID: ${{ vars.LAB_GCP_PROJECT_ID }}
-      LAB_GCP_REGION: ${{ vars.LAB_GCP_REGION }}
-      LAB_GCP_STATE_BUCKET: ${{ vars.LAB_GCP_STATE_BUCKET }}
-      LAB_GCP_WIF_PROVIDER: ${{ vars.LAB_GCP_WIF_PROVIDER }}
-      TF_VAR_aws_account_id: ${{ vars.LAB_AWS_ACCOUNT_ID }}
-      TF_VAR_aws_region: ${{ vars.LAB_AWS_REGION }}
-      TF_VAR_gcp_project_id: ${{ vars.LAB_GCP_PROJECT_ID }}
-      TF_VAR_gcp_region: ${{ vars.LAB_GCP_REGION }}
+      LAB_AWS_ACCOUNT_ID: ${{ secrets.LAB_AWS_ACCOUNT_ID }}
+      LAB_AWS_REGION: ${{ secrets.LAB_AWS_REGION }}
+      LAB_AWS_STATE_BUCKET: ${{ secrets.LAB_AWS_STATE_BUCKET }}
+      LAB_AWS_STATE_KMS_KEY_ARN: ${{ secrets.LAB_AWS_STATE_KMS_KEY_ARN }}
+      LAB_GCP_PROJECT_ID: ${{ secrets.LAB_GCP_PROJECT_ID }}
+      LAB_GCP_REGION: ${{ secrets.LAB_GCP_REGION }}
+      LAB_GCP_STATE_BUCKET: ${{ secrets.LAB_GCP_STATE_BUCKET }}
+      LAB_GCP_WIF_PROVIDER: ${{ secrets.LAB_GCP_WIF_PROVIDER }}
+      TF_VAR_aws_account_id: ${{ secrets.LAB_AWS_ACCOUNT_ID }}
+      TF_VAR_aws_region: ${{ secrets.LAB_AWS_REGION }}
+      TF_VAR_gcp_project_id: ${{ secrets.LAB_GCP_PROJECT_ID }}
+      TF_VAR_gcp_region: ${{ secrets.LAB_GCP_REGION }}
       TF_IN_AUTOMATION: '1'
       CLOUD: ${{ matrix.cloud }}
       SLUG: ${{ needs.detect.outputs.slug }}
@@ -141,8 +143,9 @@ jobs:
         if: matrix.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
-          role-to-assume: ${{ vars.LAB_AWS_DESTROY_ROLE_ARN }}
-          aws-region: ${{ vars.LAB_AWS_REGION }}
+          role-to-assume: ${{ secrets.LAB_AWS_DESTROY_ROLE_ARN }}
+          mask-aws-account-id: true
+          aws-region: ${{ secrets.LAB_AWS_REGION }}
           role-session-name: destroy-${{ github.run_id }}
       - name: Sandbox account only
         if: matrix.cloud == 'aws'
@@ -155,17 +158,17 @@ jobs:
         if: matrix.cloud == 'gcp'
         uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
-          workload_identity_provider: ${{ vars.LAB_GCP_WIF_PROVIDER }}
-          service_account: ${{ vars.LAB_GCP_DESTROY_SA }}
-          project_id: ${{ vars.LAB_GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ secrets.LAB_GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.LAB_GCP_DESTROY_SA }}
+          project_id: ${{ secrets.LAB_GCP_PROJECT_ID }}
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: 1.17.3
           terraform_wrapper: false
-      - name: terraform init (remote state from LAB_* variables)
+      - name: terraform init (remote state from LAB_* masked settings)
         run: |
           python3 tools/lab_settings.py --env backend "$CLOUD" > backend.hcl
-          terraform -chdir="infra/$CLOUD" init -input=false -lockfile=readonly -backend-config=../../backend.hcl
+          terraform -chdir="infra/$CLOUD" init -input=false -lockfile=readonly -backend-config=../../backend.hcl > /dev/null 2>&1 || { echo "::error::Private backend initialization failed; inspect locally."; exit 1; }
       - name: terraform destroy (ttl passed)
         run: terraform -chdir="infra/$CLOUD" destroy -auto-approve -input=false -no-color -lock-timeout=5m
       - name: Verify nothing tagged lab=<slug> remains
@@ -191,17 +194,19 @@ jobs:
       matrix:
         cloud: ${{ fromJSON(needs.detect.outputs.clouds) }}
     env:
-      LAB_AWS_ACCOUNT_ID: ${{ vars.LAB_AWS_ACCOUNT_ID }}
-      LAB_AWS_REGION: ${{ vars.LAB_AWS_REGION }}
-      LAB_AWS_STATE_BUCKET: ${{ vars.LAB_AWS_STATE_BUCKET }}
-      LAB_GCP_PROJECT_ID: ${{ vars.LAB_GCP_PROJECT_ID }}
-      LAB_GCP_REGION: ${{ vars.LAB_GCP_REGION }}
-      LAB_GCP_STATE_BUCKET: ${{ vars.LAB_GCP_STATE_BUCKET }}
-      LAB_GCP_WIF_PROVIDER: ${{ vars.LAB_GCP_WIF_PROVIDER }}
-      TF_VAR_aws_account_id: ${{ vars.LAB_AWS_ACCOUNT_ID }}
-      TF_VAR_aws_region: ${{ vars.LAB_AWS_REGION }}
-      TF_VAR_gcp_project_id: ${{ vars.LAB_GCP_PROJECT_ID }}
-      TF_VAR_gcp_region: ${{ vars.LAB_GCP_REGION }}
+      LAB_AWS_ACCOUNT_ID: ${{ secrets.LAB_AWS_ACCOUNT_ID }}
+      LAB_AWS_REGION: ${{ secrets.LAB_AWS_REGION }}
+      LAB_AWS_STATE_BUCKET: ${{ secrets.LAB_AWS_STATE_BUCKET }}
+      LAB_AWS_STATE_KMS_KEY_ARN: ${{ secrets.LAB_AWS_STATE_KMS_KEY_ARN }}
+      LAB_GCP_PROJECT_ID: ${{ secrets.LAB_GCP_PROJECT_ID }}
+      LAB_GCP_REGION: ${{ secrets.LAB_GCP_REGION }}
+      LAB_GCP_STATE_BUCKET: ${{ secrets.LAB_GCP_STATE_BUCKET }}
+      LAB_GCP_WIF_PROVIDER: ${{ secrets.LAB_GCP_WIF_PROVIDER }}
+      TF_VAR_aws_account_id: ${{ secrets.LAB_AWS_ACCOUNT_ID }}
+      TF_VAR_aws_region: ${{ secrets.LAB_AWS_REGION }}
+      TF_VAR_signed_release: ${{ secrets.LAB_AWS_SIGNED_RELEASE }}
+      TF_VAR_gcp_project_id: ${{ secrets.LAB_GCP_PROJECT_ID }}
+      TF_VAR_gcp_region: ${{ secrets.LAB_GCP_REGION }}
       TF_IN_AUTOMATION: '1'
       CLOUD: ${{ matrix.cloud }}
       SLUG: ${{ needs.detect.outputs.slug }}
@@ -216,8 +221,9 @@ jobs:
         if: matrix.cloud == 'aws'
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
-          role-to-assume: ${{ vars.LAB_AWS_APPLY_ROLE_ARN }}
-          aws-region: ${{ vars.LAB_AWS_REGION }}
+          role-to-assume: ${{ secrets.LAB_AWS_APPLY_ROLE_ARN }}
+          mask-aws-account-id: true
+          aws-region: ${{ secrets.LAB_AWS_REGION }}
           role-session-name: apply-${{ github.run_id }}
       - name: Sandbox account only
         if: matrix.cloud == 'aws'
@@ -230,9 +236,9 @@ jobs:
         if: matrix.cloud == 'gcp'
         uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
-          workload_identity_provider: ${{ vars.LAB_GCP_WIF_PROVIDER }}
-          service_account: ${{ vars.LAB_GCP_APPLY_SA }}
-          project_id: ${{ vars.LAB_GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ secrets.LAB_GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.LAB_GCP_APPLY_SA }}
+          project_id: ${{ secrets.LAB_GCP_PROJECT_ID }}
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: 1.17.3

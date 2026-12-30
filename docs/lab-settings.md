@@ -3,7 +3,7 @@
 lab-bootstrap (S2) publishes the sandbox settings in
 `~/projects/labs/lab-bootstrap/docs/LAB-SETTINGS.md`. Every lab reads them through
 `tools/lab_settings.py`. Locally the tool reads that file; in CI it reads the same values from
-`LAB_*` repository variables. These are identifiers, not credentials, and there are no static keys
+`LAB_*` repository secrets for masking in public runs. These are identifiers, not credentials, and there are no static keys
 anywhere.
 
 ## Format
@@ -16,6 +16,7 @@ written as flat `key: value` lines:
 aws_account_id: <12-digit sandbox account>
 aws_region: <e.g. eu-west-2>
 aws_state_bucket: <S3 bucket for Terraform state>
+aws_state_kms_key_arn: <customer-managed state key ARN>
 aws_plan_role_arn: <arn:aws:iam::…:role/…-plan>
 aws_apply_role_arn: <arn:aws:iam::…:role/…-apply>
 aws_destroy_role_arn: <arn:aws:iam::…:role/…-destroy>
@@ -38,7 +39,7 @@ counts as **pending**. While anything a step needs is pending, nothing touches a
 | ------------------------------------------------------ | ----------------------------------------------- |
 | `python3 tools/lab_settings.py check`                  | exit 0 when ready, 3 when pending (lists keys)  |
 | `python3 tools/lab_settings.py backend aws\|gcp`       | prints `backend.hcl` (state key `labs/<slug>/…`) |
-| `python3 tools/lab_settings.py gh-vars --repo O/R`     | prints the `gh variable set LAB_…` commands     |
+| `python3 tools/lab_settings.py gh-vars --repo O/R`     | prints secret-setting commands without values     |
 
 ## What lab-bootstrap must create
 
@@ -82,3 +83,5 @@ lab-bootstrap's guardrails (its `docs/IDENTITY.md`) put a few rules on lab code:
 - **GCP IAM:** no IAM bindings on service accounts (lab identities are denied
   `serviceAccounts.setIamPolicy`), and project-level grants only for the workload roles in
   lab-bootstrap's `grantable_roles`.
+
+For public repositories, the signed release manifest JSON is passed as LAB_AWS_SIGNED_RELEASE, never committed. The plan/apply/destroy jobs mask account identifiers, explicitly select the approved state CMK, and suppress raw Terraform logs; use a private local reproduction for errors. The public plan summary contains only addresses/counts and its SHA-256.
