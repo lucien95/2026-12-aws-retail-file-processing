@@ -249,9 +249,11 @@ resource "aws_lambda_function" "worker" {
     subnet_ids         = aws_subnet.private[*].id
     security_group_ids = [aws_security_group.worker.id]
   }
-  timeout                        = 25
-  memory_size                    = 128
-  reserved_concurrent_executions = 5
+  timeout     = 25
+  memory_size = 128
+  # New sandbox accounts may have only 10 regional unreserved concurrency units.
+  # Let the SQS event source mapping enforce its existing maximum concurrency of 5.
+  reserved_concurrent_executions = -1
   environment {
     variables = {
       INPUT_BUCKET  = aws_s3_bucket.input.id
