@@ -21,3 +21,5 @@ Lucien approved a customer-managed key. Local changes: rotating lab S3 KMS key, 
 Local Terraform validation and mocked tests succeeded for VPC, endpoints, KMS, logs, tracing, regional replication, artifact signing constraint and retention. Separate signing root validated with backend disabled. Full scanner gate has 16 unresolved exact-resource design findings (see docs/security-review.md), not a green CI. No cloud call or actual signed artifact.
 
 Region flexibility: with fictional mock values we verified the Virginia primary uses Ohio replica and the pinned Virginia AZ IDs. Both primary choices require matching bootstrap guardrails before any live use.
+
+Final local tests: 84 Python, four mocked Terraform tests, workload and signing Terraform validate, TFLint, actionlint, zizmor and Gitleaks passed. Final gate still reports 16 exact-resource design findings, none accepted. User chose Virginia and Ohio. No AWS resources created and no repository pushed.
