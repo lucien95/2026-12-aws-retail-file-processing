@@ -8,3 +8,6 @@ crash.log
 out/
 .DS_Store
 __pycache__/
+
+# Private signed release manifest (never commit a live artifact identifier).
+infra/aws/release.auto.tfvars.json
