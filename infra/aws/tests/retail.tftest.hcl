@@ -124,6 +124,16 @@ run "retail_guardrails" {
     error_message = "Only decrypt via S3 for this bucket with the dedicated key."
   }
   assert {
+    condition = length([for s in jsondecode(aws_iam_role_policy.worker.policy).Statement : s if try(s.Sid, "") == "DecryptResultTableThroughDynamoDBOnly" &&
+      try(s.Effect, "") == "Allow" && try(length(s.Action) == 1 && contains(s.Action, "kms:Decrypt"), false) &&
+      tostring(s.Resource) == aws_kms_key.workload.arn &&
+      try(s.Condition.StringEquals["kms:ViaService"], "") == "dynamodb.us-east-2.amazonaws.com" &&
+      try(s.Condition.StringEquals["kms:EncryptionContext:aws:dynamodb:tableName"], "") == aws_dynamodb_table.results.name &&
+      try(s.Condition.StringEquals["kms:EncryptionContext:aws:dynamodb:subscriberId"], "") == var.aws_account_id
+    ]) == 1
+    error_message = "Worker must decrypt the table key only via DynamoDB for the exact table and account."
+  }
+  assert {
     condition     = aws_dynamodb_table.results.hash_key == "object_version_id"
     error_message = "Results must be keyed by immutable object version."
   }

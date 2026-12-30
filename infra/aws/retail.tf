@@ -218,6 +218,19 @@ resource "aws_iam_role_policy" "worker" {
       },
       { Effect = "Allow", Action = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"], Resource = aws_sqs_queue.input.arn },
       { Effect = "Allow", Action = ["dynamodb:PutItem"], Resource = aws_dynamodb_table.results.arn },
+      {
+        Sid      = "DecryptResultTableThroughDynamoDBOnly"
+        Effect   = "Allow"
+        Action   = ["kms:Decrypt"]
+        Resource = aws_kms_key.workload.arn
+        Condition = {
+          StringEquals = {
+            "kms:ViaService"                                  = "dynamodb.${var.aws_region}.amazonaws.com"
+            "kms:EncryptionContext:aws:dynamodb:tableName"    = aws_dynamodb_table.results.name
+            "kms:EncryptionContext:aws:dynamodb:subscriberId" = var.aws_account_id
+          }
+        }
+      },
       { Effect = "Allow", Action = ["logs:CreateLogStream", "logs:PutLogEvents"], Resource = "${aws_cloudwatch_log_group.worker.arn}:*" },
       { Effect = "Allow", Action = ["kms:Encrypt", "kms:Decrypt", "kms:ReEncrypt*", "kms:GenerateDataKey*", "kms:DescribeKey"], Resource = aws_kms_key.logs.arn, Condition = { StringEquals = { "kms:ViaService" = "logs.${var.aws_region}.amazonaws.com" } } },
       { Effect = "Allow", Action = ["xray:PutTraceSegments", "xray:PutTelemetryRecords"], Resource = "*" },
