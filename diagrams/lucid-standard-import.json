@@ -1,0 +1,3066 @@
+{
+  "version": 1,
+  "documentSettings": {
+    "units": "px"
+  },
+  "pages": [
+    {
+      "id": "p1",
+      "title": "Retail file processing\u2014architecture",
+      "settings": {
+        "fillColor": "#FFFFFF",
+        "autoTiling": false,
+        "size": {
+          "type": "custom",
+          "w": 1600,
+          "h": 1000
+        }
+      },
+      "shapes": [
+        {
+          "id": "p1-rule",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 0,
+            "y": 0,
+            "w": 1600,
+            "h": 8
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFB020"
+            },
+            "stroke": {
+              "color": "#FFB020",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:12px;text-align:center\"></div>",
+          "zIndex": 1
+        },
+        {
+          "id": "p1-title",
+          "type": "text",
+          "boundingBox": {
+            "x": 35,
+            "y": 28,
+            "w": 1530,
+            "h": 58
+          },
+          "text": "<div style=\"text-align:left;font-family:Arial;font-size:30px;color:#243047\"><b>AWS \u00b7 Retail file processing\u2014architecture</b></div>",
+          "zIndex": 3
+        },
+        {
+          "id": "p1-sub",
+          "type": "text",
+          "boundingBox": {
+            "x": 35,
+            "y": 88,
+            "w": 1530,
+            "h": 35
+          },
+          "text": "<div style=\"text-align:left;font-family:Arial;font-size:17px;color:#243047\">Project 001 \u00b7 Synthetic data only \u00b7 target architecture / not yet deployed</div>",
+          "zIndex": 3
+        },
+        {
+          "id": "p1-footer",
+          "type": "text",
+          "boundingBox": {
+            "x": 1050,
+            "y": 952,
+            "w": 520,
+            "h": 28
+          },
+          "text": "<div style=\"text-align:right;font-family:Arial;font-size:15px;color:#243047\">cloudwithlucien \u00b7 reference lab \u00b7 PLANNED</div>",
+          "zIndex": 3
+        },
+        {
+          "id": "p1-account",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 190,
+            "y": 145,
+            "w": 1375,
+            "h": 755
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#F4F7FA"
+            },
+            "stroke": {
+              "color": "#637284",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center\"></div>",
+          "zIndex": 0
+        },
+        {
+          "id": "p1-account-title",
+          "type": "text",
+          "boundingBox": {
+            "x": 203,
+            "y": 151,
+            "w": 1349,
+            "h": 30
+          },
+          "text": "<div style=\"text-align:left;font-family:Arial;font-size:16px;color:#243047\"><b>PERSONAL AWS SANDBOX ACCOUNT</b></div>",
+          "zIndex": 3
+        },
+        {
+          "id": "p1-primary",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 210,
+            "y": 196,
+            "w": 1050,
+            "h": 675
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#637284",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center\"></div>",
+          "zIndex": 0
+        },
+        {
+          "id": "p1-primary-title",
+          "type": "text",
+          "boundingBox": {
+            "x": 223,
+            "y": 202,
+            "w": 1024,
+            "h": 30
+          },
+          "text": "<div style=\"text-align:left;font-family:Arial;font-size:16px;color:#243047\"><b>PRIMARY REGION \u00b7 us-east-1 (N. Virginia)</b></div>",
+          "zIndex": 3
+        },
+        {
+          "id": "p1-replica",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1280,
+            "y": 196,
+            "w": 260,
+            "h": 675
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#637284",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center\"></div>",
+          "zIndex": 0
+        },
+        {
+          "id": "p1-replica-title",
+          "type": "text",
+          "boundingBox": {
+            "x": 1293,
+            "y": 202,
+            "w": 234,
+            "h": 30
+          },
+          "text": "<div style=\"text-align:left;font-family:Arial;font-size:16px;color:#243047\"><b>REPLICA \u00b7 us-east-2 (Ohio)</b></div>",
+          "zIndex": 3
+        },
+        {
+          "id": "p1-vpc",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 640,
+            "y": 248,
+            "w": 320,
+            "h": 390
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#EEF5FC"
+            },
+            "stroke": {
+              "color": "#637284",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center\"></div>",
+          "zIndex": 0
+        },
+        {
+          "id": "p1-vpc-title",
+          "type": "text",
+          "boundingBox": {
+            "x": 653,
+            "y": 254,
+            "w": 294,
+            "h": 30
+          },
+          "text": "<div style=\"text-align:left;font-family:Arial;font-size:16px;color:#243047\"><b>PRIVATE VPC \u00b7 TWO AZs</b></div>",
+          "zIndex": 3
+        },
+        {
+          "id": "p1-uploader",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 20,
+            "y": 318,
+            "w": 150,
+            "h": 96
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>1 Retail store</b><br>CSV uploader<br>Scoped IAM</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p1-bucket",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 228,
+            "y": 318,
+            "w": 170,
+            "h": 96
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>2 S3 input</b><br>Versioned, SSE-KMS<br>incoming/*.csv</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p1-queue",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 440,
+            "y": 318,
+            "w": 170,
+            "h": 96
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>3 SQS standard</b><br>5 receives \u2192 DLQ<br>180s visibility</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p1-lambda",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 664,
+            "y": 318,
+            "w": 272,
+            "h": 96
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>4 Lambda worker</b><br>Signed ZIP \u00b7 Python<br>25s timeout \u00b7 max 5 concurrent</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p1-ddb",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1002,
+            "y": 318,
+            "w": 219,
+            "h": 96
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>5 DynamoDB</b><br>Conditional result per<br>object version \u00b7 CMK</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p1-s3vpce",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 664,
+            "y": 465,
+            "w": 125,
+            "h": 100
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>S3 gateway</b><br>Exact version read</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p1-ddbvpce",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 810,
+            "y": 465,
+            "w": 126,
+            "h": 100
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>DDB gateway</b><br>PutItem only</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p1-network",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 664,
+            "y": 575,
+            "w": 272,
+            "h": 45
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\">No public IP \u00b7 no Internet/NAT</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p1-dlq",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 440,
+            "y": 491,
+            "w": 170,
+            "h": 96
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFF5F5"
+            },
+            "stroke": {
+              "color": "#A94141",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>SQS DLQ</b><br>Poison files / failed<br>retry budget</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p1-workerobs",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 978,
+            "y": 505,
+            "w": 242,
+            "h": 105
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>CloudWatch / X-Ray</b><br>Encrypted logs 365d<br>queue age + DLQ alarms</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p1-audit",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 228,
+            "y": 678,
+            "w": 225,
+            "h": 90
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>S3 access logs</b><br>Private, versioned<br>terminal SSE-S3</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p1-kms",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 491,
+            "y": 678,
+            "w": 220,
+            "h": 90
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>Key management</b><br>Dedicated source, data,<br>logs CMKs \u00b7 rotation</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p1-flow",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 739,
+            "y": 678,
+            "w": 220,
+            "h": 90
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>VPC flow logs</b><br>All network traffic<br>encrypted log group</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p1-iam",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 987,
+            "y": 678,
+            "w": 234,
+            "h": 90
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>Scoped IAM</b><br>Worker: exact object read,<br>DDB write, SQS receive</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p1-rep",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1308,
+            "y": 318,
+            "w": 208,
+            "h": 105
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>6 S3 object replica</b><br>Versioned \u00b7 regional KMS<br>No replica processing</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p1-repaudit",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1308,
+            "y": 535,
+            "w": 208,
+            "h": 92
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>Replica access logs</b><br>Private terminal SSE-S3</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p1-replimit",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1308,
+            "y": 680,
+            "w": 208,
+            "h": 95
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\">Object copy only<br><b>Not application failover</b></div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p1-legend",
+          "type": "text",
+          "boundingBox": {
+            "x": 240,
+            "y": 794,
+            "w": 995,
+            "h": 55
+          },
+          "text": "<div style=\"text-align:left;font-family:Arial;font-size:16px;color:#243047\"><b>Amber</b> = primary request flow \u00b7 <b>Blue/dashed</b> = security/async \u00b7 <b>Red</b> = failures</div>",
+          "zIndex": 3
+        }
+      ],
+      "lines": [
+        {
+          "id": "p1-line-1",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p1-uploader",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p1-bucket",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">TLS PutObject</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p1-line-2",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p1-bucket",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p1-queue",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">ObjectCreated</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p1-line-3",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p1-queue",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p1-lambda",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">managed poll</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p1-line-4",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p1-lambda",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p1-ddb",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">via endpoint</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p1-line-5",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p1-lambda",
+            "position": {
+              "x": 0.25,
+              "y": 1
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p1-s3vpce",
+            "position": {
+              "x": 0.5,
+              "y": 0
+            }
+          },
+          "stroke": {
+            "color": "#275985",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">exact version</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p1-line-6",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p1-lambda",
+            "position": {
+              "x": 0.8,
+              "y": 1
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p1-ddbvpce",
+            "position": {
+              "x": 0.5,
+              "y": 0
+            }
+          },
+          "stroke": {
+            "color": "#275985",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">conditional put</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p1-line-7",
+          "lineType": "elbow",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p1-s3vpce",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p1-bucket",
+            "position": {
+              "x": 1,
+              "y": 0.85
+            }
+          },
+          "stroke": {
+            "color": "#275985",
+            "width": 2,
+            "style": "dashed"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">GetObjectVersion</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p1-line-8",
+          "lineType": "elbow",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p1-ddbvpce",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p1-ddb",
+            "position": {
+              "x": 0,
+              "y": 0.85
+            }
+          },
+          "stroke": {
+            "color": "#275985",
+            "width": 2,
+            "style": "dashed"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">AWS API</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p1-line-9",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p1-queue",
+            "position": {
+              "x": 0.5,
+              "y": 1
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p1-dlq",
+            "position": {
+              "x": 0.5,
+              "y": 0
+            }
+          },
+          "stroke": {
+            "color": "#A94141",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">failed receives</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p1-line-10",
+          "lineType": "elbow",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p1-dlq",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p1-workerobs",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#A94141",
+            "width": 2,
+            "style": "dashed"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">DLQ count</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p1-line-11",
+          "lineType": "elbow",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p1-lambda",
+            "position": {
+              "x": 1,
+              "y": 0.8
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p1-workerobs",
+            "position": {
+              "x": 0,
+              "y": 0.2
+            }
+          },
+          "stroke": {
+            "color": "#275985",
+            "width": 2,
+            "style": "dashed"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">logs/traces</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p1-line-12",
+          "lineType": "elbow",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p1-bucket",
+            "position": {
+              "x": 0.5,
+              "y": 0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p1-rep",
+            "position": {
+              "x": 0.5,
+              "y": 0
+            }
+          },
+          "stroke": {
+            "color": "#275985",
+            "width": 2,
+            "style": "dashed"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">async encrypted object replication</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p1-line-13",
+          "lineType": "elbow",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p1-bucket",
+            "position": {
+              "x": 0.2,
+              "y": 1
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p1-audit",
+            "position": {
+              "x": 0.5,
+              "y": 0
+            }
+          },
+          "stroke": {
+            "color": "#275985",
+            "width": 2,
+            "style": "dashed"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">access log delivery</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p1-line-14",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p1-rep",
+            "position": {
+              "x": 0.5,
+              "y": 1
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p1-repaudit",
+            "position": {
+              "x": 0.5,
+              "y": 0
+            }
+          },
+          "stroke": {
+            "color": "#275985",
+            "width": 2,
+            "style": "dashed"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">access logs</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p1-line-15",
+          "lineType": "elbow",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p1-kms",
+            "position": {
+              "x": 0.2,
+              "y": 0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p1-bucket",
+            "position": {
+              "x": 0.8,
+              "y": 1
+            }
+          },
+          "stroke": {
+            "color": "#275985",
+            "width": 2,
+            "style": "dashed"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">SSE-KMS</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p1-line-16",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p1-vpc",
+            "position": {
+              "x": 0.7,
+              "y": 1
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p1-flow",
+            "position": {
+              "x": 0.5,
+              "y": 0
+            }
+          },
+          "stroke": {
+            "color": "#275985",
+            "width": 2,
+            "style": "dashed"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">flow log stream</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p1-line-17",
+          "lineType": "elbow",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p1-iam",
+            "position": {
+              "x": 0.5,
+              "y": 0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p1-lambda",
+            "position": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          "stroke": {
+            "color": "#275985",
+            "width": 2,
+            "style": "dashed"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">execution role</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Request flow & failure paths",
+      "settings": {
+        "fillColor": "#FFFFFF",
+        "autoTiling": false,
+        "size": {
+          "type": "custom",
+          "w": 1600,
+          "h": 1000
+        }
+      },
+      "shapes": [
+        {
+          "id": "p2-rule",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 0,
+            "y": 0,
+            "w": 1600,
+            "h": 8
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFB020"
+            },
+            "stroke": {
+              "color": "#FFB020",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:12px;text-align:center\"></div>",
+          "zIndex": 1
+        },
+        {
+          "id": "p2-title",
+          "type": "text",
+          "boundingBox": {
+            "x": 35,
+            "y": 28,
+            "w": 1530,
+            "h": 58
+          },
+          "text": "<div style=\"text-align:left;font-family:Arial;font-size:30px;color:#243047\"><b>AWS \u00b7 Request flow & failure paths</b></div>",
+          "zIndex": 3
+        },
+        {
+          "id": "p2-sub",
+          "type": "text",
+          "boundingBox": {
+            "x": 35,
+            "y": 88,
+            "w": 1530,
+            "h": 35
+          },
+          "text": "<div style=\"text-align:left;font-family:Arial;font-size:17px;color:#243047\">At-least-once delivery; one immutable processing result per S3 object version\u2014no exactly-once claim.</div>",
+          "zIndex": 3
+        },
+        {
+          "id": "p2-footer",
+          "type": "text",
+          "boundingBox": {
+            "x": 1050,
+            "y": 952,
+            "w": 520,
+            "h": 28
+          },
+          "text": "<div style=\"text-align:right;font-family:Arial;font-size:15px;color:#243047\">cloudwithlucien \u00b7 reference lab \u00b7 PLANNED</div>",
+          "zIndex": 3
+        },
+        {
+          "id": "p2-happy",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 45,
+            "y": 155,
+            "w": 1510,
+            "h": 265
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#637284",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center\"></div>",
+          "zIndex": 0
+        },
+        {
+          "id": "p2-happy-title",
+          "type": "text",
+          "boundingBox": {
+            "x": 58,
+            "y": 161,
+            "w": 1484,
+            "h": 30
+          },
+          "text": "<div style=\"text-align:left;font-family:Arial;font-size:16px;color:#243047\"><b>NORMAL FLOW \u00b7 S3 \u2192 SQS \u2192 LAMBDA \u2192 DYNAMODB</b></div>",
+          "zIndex": 3
+        },
+        {
+          "id": "p2-upload",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 75,
+            "y": 235,
+            "w": 215,
+            "h": 128
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:17px;text-align:center\"><b>01 Upload</b><br>daily.csv \u2192 incoming/<br>TLS + scoped KMS</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p2-event",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 320,
+            "y": 235,
+            "w": 215,
+            "h": 128
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:17px;text-align:center\"><b>02 Notify</b><br>S3 sends SQS event<br>bucket \u00b7 key \u00b7 versionId</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p2-lambda",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 565,
+            "y": 235,
+            "w": 215,
+            "h": 128
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:17px;text-align:center\"><b>03 Poll</b><br>Lambda service polls<br>batch \u22645; private ENIs</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p2-get",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 810,
+            "y": 235,
+            "w": 215,
+            "h": 128
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:17px;text-align:center\"><b>04 Exact read</b><br>Decode key; read notified<br>version via gateway</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p2-parse",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1055,
+            "y": 235,
+            "w": 215,
+            "h": 128
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:17px;text-align:center\"><b>05 Validate</b><br>CSV schema \u00b7 \u22641 MiB<br>\u226410,000 rows \u00b7 Decimal</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p2-ddb",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1300,
+            "y": 235,
+            "w": 215,
+            "h": 128
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:17px;text-align:center\"><b>06 Atomic result</b><br>SHA256(bucket/key/version)<br>Conditional PutItem</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p2-repeat",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 45,
+            "y": 450,
+            "w": 740,
+            "h": 372
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#F4F7FA"
+            },
+            "stroke": {
+              "color": "#637284",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center\"></div>",
+          "zIndex": 0
+        },
+        {
+          "id": "p2-repeat-title",
+          "type": "text",
+          "boundingBox": {
+            "x": 58,
+            "y": 456,
+            "w": 714,
+            "h": 30
+          },
+          "text": "<div style=\"text-align:left;font-family:Arial;font-size:16px;color:#243047\"><b>REDELIVERY / IDEMPOTENCY</b></div>",
+          "zIndex": 3
+        },
+        {
+          "id": "p2-failure",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 810,
+            "y": 450,
+            "w": 745,
+            "h": 372
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFF7F7"
+            },
+            "stroke": {
+              "color": "#637284",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center\"></div>",
+          "zIndex": 0
+        },
+        {
+          "id": "p2-failure-title",
+          "type": "text",
+          "boundingBox": {
+            "x": 823,
+            "y": 456,
+            "w": 719,
+            "h": 30
+          },
+          "text": "<div style=\"text-align:left;font-family:Arial;font-size:16px;color:#243047\"><b>FAILURE / VISIBILITY / RECOVERY</b></div>",
+          "zIndex": 3
+        },
+        {
+          "id": "p2-retry",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 70,
+            "y": 524,
+            "w": 190,
+            "h": 98
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>Same event replay</b><br>same object version</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p2-check",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 310,
+            "y": 524,
+            "w": 190,
+            "h": 98
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>Conditional write</b><br>existing key rejected</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p2-dup",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 550,
+            "y": 524,
+            "w": 200,
+            "h": 98
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#EAF7EF"
+            },
+            "stroke": {
+              "color": "#27734C",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>One result remains</b><br>duplicate suppressed</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p2-new",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 72,
+            "y": 674,
+            "w": 325,
+            "h": 89
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>New version for same key</b><br>different fingerprint \u2192 distinct result</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p2-valid",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 422,
+            "y": 674,
+            "w": 328,
+            "h": 89
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>Success</b><br>event-source mapping deletes message<br>after successful processing</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p2-bad",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 835,
+            "y": 524,
+            "w": 190,
+            "h": 98
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFF5F5"
+            },
+            "stroke": {
+              "color": "#A94141",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>Invalid CSV or error</b><br>No result written</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p2-batch",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1075,
+            "y": 524,
+            "w": 190,
+            "h": 98
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFF5F5"
+            },
+            "stroke": {
+              "color": "#A94141",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>Partial batch failure</b><br>Failed message ID only</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p2-dead",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1315,
+            "y": 524,
+            "w": 200,
+            "h": 98
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFF5F5"
+            },
+            "stroke": {
+              "color": "#A94141",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>Retries \u2192 DLQ</b><br>5 receives configured</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p2-alarm",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 835,
+            "y": 674,
+            "w": 325,
+            "h": 89
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>CloudWatch alarm</b><br>DLQ visible \u22651 \u00b7 queue age</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p2-recover",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1185,
+            "y": 674,
+            "w": 330,
+            "h": 89
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center\"><b>Operator recovery</b><br>Inspect; upload corrected new version<br>do not redrive poison file</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p2-proof",
+          "type": "text",
+          "boundingBox": {
+            "x": 55,
+            "y": 851,
+            "w": 1490,
+            "h": 55
+          },
+          "text": "<div style=\"text-align:left;font-family:Arial;font-size:17px;color:#243047\"><b>Live proof pending:</b> sample processing, same-event replay, new version, verified partial-batch error, observed alarm, corrected upload. Local tests \u2260 live evidence.</div>",
+          "zIndex": 3
+        }
+      ],
+      "lines": [
+        {
+          "id": "p2-line-1",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p2-upload",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p2-event",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">event</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p2-line-2",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p2-event",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p2-lambda",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">poll</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p2-line-3",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p2-lambda",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p2-get",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">read</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p2-line-4",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p2-get",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p2-parse",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">parse</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p2-line-5",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p2-parse",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p2-ddb",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">aggregate</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p2-line-6",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p2-retry",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p2-check",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">same hash</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p2-line-7",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p2-check",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p2-dup",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">no double write</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p2-line-8",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p2-bad",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p2-batch",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#A94141",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">return failure</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p2-line-9",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p2-batch",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p2-dead",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#A94141",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">retry</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p2-line-10",
+          "lineType": "elbow",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p2-dead",
+            "position": {
+              "x": 0.5,
+              "y": 1
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p2-alarm",
+            "position": {
+              "x": 0.8,
+              "y": 0
+            }
+          },
+          "stroke": {
+            "color": "#A94141",
+            "width": 2,
+            "style": "dashed"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">DLQ metric</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p2-line-11",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p2-alarm",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p2-recover",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#275985",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">runbook</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "CI/CD, evidence & safe teardown",
+      "settings": {
+        "fillColor": "#FFFFFF",
+        "autoTiling": false,
+        "size": {
+          "type": "custom",
+          "w": 1600,
+          "h": 1000
+        }
+      },
+      "shapes": [
+        {
+          "id": "p3-rule",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 0,
+            "y": 0,
+            "w": 1600,
+            "h": 8
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFB020"
+            },
+            "stroke": {
+              "color": "#FFB020",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:12px;text-align:center\"></div>",
+          "zIndex": 1
+        },
+        {
+          "id": "p3-title",
+          "type": "text",
+          "boundingBox": {
+            "x": 35,
+            "y": 28,
+            "w": 1530,
+            "h": 58
+          },
+          "text": "<div style=\"text-align:left;font-family:Arial;font-size:30px;color:#243047\"><b>AWS \u00b7 CI/CD, evidence & safe teardown</b></div>",
+          "zIndex": 3
+        },
+        {
+          "id": "p3-sub",
+          "type": "text",
+          "boundingBox": {
+            "x": 35,
+            "y": 88,
+            "w": 1530,
+            "h": 35
+          },
+          "text": "<div style=\"text-align:left;font-family:Arial;font-size:17px;color:#243047\">Separate deployment and destruction approvals. Publish only verified evidence after owner review.</div>",
+          "zIndex": 3
+        },
+        {
+          "id": "p3-footer",
+          "type": "text",
+          "boundingBox": {
+            "x": 1050,
+            "y": 952,
+            "w": 520,
+            "h": 28
+          },
+          "text": "<div style=\"text-align:right;font-family:Arial;font-size:15px;color:#243047\">cloudwithlucien \u00b7 reference lab \u00b7 PLANNED</div>",
+          "zIndex": 3
+        },
+        {
+          "id": "p3-delivery",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 45,
+            "y": 150,
+            "w": 1500,
+            "h": 325
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#F4F7FA"
+            },
+            "stroke": {
+              "color": "#637284",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center\"></div>",
+          "zIndex": 0
+        },
+        {
+          "id": "p3-delivery-title",
+          "type": "text",
+          "boundingBox": {
+            "x": 58,
+            "y": 156,
+            "w": 1474,
+            "h": 30
+          },
+          "text": "<div style=\"text-align:left;font-family:Arial;font-size:16px;color:#243047\"><b>DELIVERY \u00b7 APPROVED CHANGE PATH</b></div>",
+          "zIndex": 3
+        },
+        {
+          "id": "p3-author",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 70,
+            "y": 235,
+            "w": 215,
+            "h": 128
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:17px;text-align:center\"><b>01 GitHub repo</b><br>Terraform + Python<br>tests + diagram code</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p3-ci",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 310,
+            "y": 235,
+            "w": 215,
+            "h": 128
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:17px;text-align:center\"><b>02 CI quality gates</b><br>unit/mock tests<br>lint, secrets, scans</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p3-bootstrap",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 550,
+            "y": 235,
+            "w": 215,
+            "h": 128
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:17px;text-align:center\"><b>03 Shared bootstrap</b><br>OIDC \u00b7 private state<br>boundary \u00b7 $5 alert</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p3-sign",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 790,
+            "y": 235,
+            "w": 215,
+            "h": 128
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:17px;text-align:center\"><b>04 Signing stage</b><br>Versioned ZIP \u2192 Signer<br>review signed manifest</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p3-plan",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1030,
+            "y": 235,
+            "w": 215,
+            "h": 128
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:17px;text-align:center\"><b>05 Saved plan</b><br>Read-only plan identity<br>private plan + SHA256</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p3-apply",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1270,
+            "y": 235,
+            "w": 215,
+            "h": 128
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:17px;text-align:center\"><b>06 Protected apply</b><br>Owner approves<br>Enforce signature</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p3-life",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 45,
+            "y": 505,
+            "w": 1500,
+            "h": 330
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#637284",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center\"></div>",
+          "zIndex": 0
+        },
+        {
+          "id": "p3-life-title",
+          "type": "text",
+          "boundingBox": {
+            "x": 58,
+            "y": 511,
+            "w": 1474,
+            "h": 30
+          },
+          "text": "<div style=\"text-align:left;font-family:Arial;font-size:16px;color:#243047\"><b>SAME-SESSION LAB LIFECYCLE \u00b7 KEEP CLOUD COST LOW</b></div>",
+          "zIndex": 3
+        },
+        {
+          "id": "p3-proof",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 70,
+            "y": 585,
+            "w": 215,
+            "h": 128
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:17px;text-align:center\"><b>07 Prove live</b><br>CSV \u00b7 replay \u00b7 DLQ<br>replica \u00b7 signed code</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p3-evidence",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 310,
+            "y": 585,
+            "w": 215,
+            "h": 128
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:17px;text-align:center\"><b>08 Evidence</b><br>Sanitized screenshots<br>actual metrics + dates</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p3-preview",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 550,
+            "y": 585,
+            "w": 215,
+            "h": 128
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:17px;text-align:center\"><b>09 Destroy preview</b><br>Both states \u00b7 delete only<br>review fingerprint</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p3-delete",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 790,
+            "y": 585,
+            "w": 215,
+            "h": 128
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:17px;text-align:center\"><b>10 Approved cleanup</b><br>workload THEN signer<br>exact verified plans</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p3-verify",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1030,
+            "y": 585,
+            "w": 215,
+            "h": 128
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:17px;text-align:center\"><b>11 Verify</b><br>States empty \u00b7 2 regions<br>pending keys \u2260 gone</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p3-release",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1270,
+            "y": 585,
+            "w": 215,
+            "h": 128
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#243047",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 12,
+            "textColor": "#243047"
+          },
+          "text": "<div style=\"font-family:Arial;font-size:17px;text-align:center\"><b>12 Publish review</b><br>GitHub + portfolio<br>Medium import draft</div>",
+          "zIndex": 2
+        },
+        {
+          "id": "p3-cost",
+          "type": "text",
+          "boundingBox": {
+            "x": 60,
+            "y": 870,
+            "w": 1480,
+            "h": 55
+          },
+          "text": "<div style=\"text-align:left;font-family:Arial;font-size:17px;color:#243047\"><b>Cost & safety:</b> $5 account alert (not a hard limit) \u00b7 no NAT or always-on EC2 \u00b7 no automatic publication \u00b7 short-lived workload and signer resources \u00b7 shared bootstrap separate.</div>",
+          "zIndex": 3
+        }
+      ],
+      "lines": [
+        {
+          "id": "p3-line-1",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p3-author",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p3-ci",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">push approved</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p3-line-2",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p3-ci",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p3-bootstrap",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">prereq</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p3-line-3",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p3-bootstrap",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p3-sign",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">OIDC</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p3-line-4",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p3-sign",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p3-plan",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">version pinned</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p3-line-5",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p3-plan",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p3-apply",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">exact plan</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p3-line-6",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p3-proof",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p3-evidence",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">capture</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p3-line-7",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p3-evidence",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p3-preview",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">no idle wait</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p3-line-8",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p3-preview",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p3-delete",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">approval</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p3-line-9",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p3-delete",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p3-verify",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">inspect</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        },
+        {
+          "id": "p3-line-10",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "style": "none",
+            "shapeId": "p3-verify",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "style": "arrow",
+            "shapeId": "p3-release",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          "stroke": {
+            "color": "#9A5700",
+            "width": 2,
+            "style": "solid"
+          },
+          "zIndex": 1,
+          "text": [
+            {
+              "text": "<span style=\"font-size:12px;color:#243047\">evidence</span>",
+              "position": 0.5,
+              "side": "middle"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

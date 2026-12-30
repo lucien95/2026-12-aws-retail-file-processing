@@ -1,16 +1,27 @@
-# Teardown, two ways:
-#  - manual (workflow_dispatch): destroy with the apply identity behind "sandbox" (Lucien approves);
-#  - scheduled (hourly): 24 h before ttl ends, open/update a warning issue; once ttl has passed,
-#    destroy automatically through "sandbox-ttl" (no reviewers) with the destroy-only identity,
-#    which can only delete resources labelled lab=<slug> in the sandbox (lab-bootstrap).
-# Both verify nothing tagged lab=<slug> remains, then open a PR recording tornDownAt.
-# Skipped on the template repository itself, while settings are pending, and once torn down.
+# Full AWS lab cleanup: preview and fingerprint both workload/signing state deletion plans;
+# explicitly approve a manual destroy after evidence using protected sandbox; verify both states
+# and regional inventory. Scheduled TTL is a reminder only until a safe two-stage TTL workflow
+# is validated. No automatic public teardown PR or publication.
 name: destroy
 
 on:
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Preview, destroy reviewed inventory, or read-only final verification.
+        type: choice
+        options: [preview, destroy, verify]
+        default: preview
+      confirm_slug:
+        description: Exact lab slug (required for destroy or verify).
+        type: string
+        required: false
+      expected_fingerprint:
+        description: Copy the preview's SHA-256 inventory fingerprint (destroy only).
+        type: string
+        required: false
 
 permissions: {}
 
@@ -81,9 +92,9 @@ jobs:
       - name: Open or update the warning issue
         run: |
           marker="<!-- lab-ttl:$SLUG -->"
-          title="Lab $SLUG will be destroyed on $DESTROY_AT"
+          title="Lab $SLUG needs reviewed cleanup by $DESTROY_AT"
           body="$marker
-          Lab $SLUG will be destroyed on $DESTROY_AT (ttl $TTL, UTC). To extend, change ttl in a PR."
+          Lab $SLUG needs reviewed cleanup by $DESTROY_AT (ttl $TTL, UTC). To extend, change ttl in a PR."
           num=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
             --jq ".[] | select(.pull_request == null and (.body // \"\" | startswith(\"$marker\"))) | .number" | head -n1)
           if [ -n "$num" ]; then
@@ -95,7 +106,7 @@ jobs:
   destroy-ttl:
     name: destroy after ttl · ${{ matrix.cloud }}
     needs: detect # not on warn: a failed warning must never keep an expired lab running
-    if: github.event_name == 'schedule' && needs.detect.outputs.ready == 'true' && needs.detect.outputs.action == 'destroy'
+    if: github.event_name == 'schedule' && needs.detect.outputs.ready == 'true' && needs.detect.outputs.action == 'destroy' && false # disabled until two-stage TTL and owner approval
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment: sandbox-ttl # no reviewers; only reachable after ttl, with the destroy-only identity
@@ -165,10 +176,12 @@ jobs:
   destroy-manual:
     name: destroy (approved) · ${{ matrix.cloud }}
     needs: detect
-    if: github.event_name == 'workflow_dispatch' && needs.detect.outputs.ready == 'true'
+    if: github.event_name == 'workflow_dispatch' && needs.detect.outputs.ready == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment: sandbox # required reviewer: Lucien
+    outputs:
+      verified: ${{ steps.cleanup.outputs.status }}
     permissions:
       contents: read
       id-token: write # OIDC / WIF sign-in
@@ -192,6 +205,9 @@ jobs:
       TF_IN_AUTOMATION: '1'
       CLOUD: ${{ matrix.cloud }}
       SLUG: ${{ needs.detect.outputs.slug }}
+      CLEANUP_MODE: ${{ inputs.mode }}
+      CONFIRM_SLUG: ${{ inputs.confirm_slug }}
+      EXPECTED_FINGERPRINT: ${{ inputs.expected_fingerprint }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -221,51 +237,20 @@ jobs:
         with:
           terraform_version: 1.17.3
           terraform_wrapper: false
-      - name: terraform init (remote state from LAB_* variables)
-        run: |
-          python3 tools/lab_settings.py --env backend "$CLOUD" > backend.hcl
-          terraform -chdir="infra/$CLOUD" init -input=false -lockfile=readonly -backend-config=../../backend.hcl
-      - name: terraform destroy (approved)
-        run: terraform -chdir="infra/$CLOUD" destroy -auto-approve -input=false -no-color -lock-timeout=5m
-      - name: Verify nothing tagged lab=<slug> remains
-        run: |
-          where=$([ "$CLOUD" = aws ] && echo "$LAB_AWS_REGION" || echo "$LAB_GCP_PROJECT_ID")
-          bash tools/verify_teardown.sh "$CLOUD" "$SLUG" "$where"
+      - name: Reviewed dual-stage cleanup
+        id: cleanup
+        if: matrix.cloud == 'aws'
+        run: bash tools/cleanup_workflow.sh
 
   record:
-    name: record tornDownAt
-    needs: [detect, destroy-ttl, destroy-manual]
-    if: always() && (needs.destroy-ttl.result == 'success' || needs.destroy-manual.result == 'success')
+    name: evidence summary (no auto-publication)
+    needs: [detect, destroy-manual]
+    if: always() && needs.destroy-manual.result == 'success' && needs.destroy-manual.outputs.verified == 'complete'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 5
     permissions:
-      contents: write # push the teardown branch
-      pull-requests: write # open the teardown PR
-      issues: write # comment on the warning issue
-    env:
-      GH_TOKEN: ${{ github.token }}
-      SLUG: ${{ needs.detect.outputs.slug }}
-      HOW: ${{ github.event_name == 'schedule' && 'scheduled TTL destroy' || 'approved manual destroy' }}
-      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Record tornDownAt and open a PR
+      - name: Record verification result for owner review
         run: |
-          today=$(date -u +%F)
-          python3 tools/record_teardown.py --date "$today" --how "$HOW" --run "$RUN_URL"
-          branch="teardown/$SLUG-$GITHUB_RUN_ID"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "$branch"
-          git commit -am "Teardown: $SLUG destroyed $today ($HOW)"
-          git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "$branch"
-          url=$(gh pr create --repo "$GITHUB_REPOSITORY" --head "$branch" --title "Teardown: $SLUG destroyed $today" \
-            --body "Destroyed by the $HOW ($RUN_URL); nothing tagged lab=$SLUG remains. Record the final cost in docs/cost.md from the billing export before merging.")
-          marker="<!-- lab-ttl:$SLUG -->"
-          num=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
-            --jq ".[] | select(.pull_request == null and (.body // \"\" | startswith(\"$marker\"))) | .number" | head -n1)
-          if [ -n "$num" ]; then
-            gh issue comment "$num" --repo "$GITHUB_REPOSITORY" --body "Destroyed $today by the $HOW ($RUN_URL). Teardown verified by tag. Record: $url"
-          fi
+          echo "Both states empty and tagged inventory empty. Prepare teardown evidence and case study only after owner review." >> "$GITHUB_STEP_SUMMARY"

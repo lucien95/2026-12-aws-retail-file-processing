@@ -57,11 +57,10 @@ gh api -X PUT repos/lucien95/<repo>/actions/permissions/workflow \
     private `sensitive = true`.
 - **Extend:** change `ttl` in `lab.json` in a PR, at most 14 days after `createdAt`
   (tools/lab_meta.py and the Terraform precondition both reject more). Longer means a new lab.
-- **Destroy now:** Actions → destroy → Run workflow, then approve `sandbox`.
-- **Automatic destroy:** the warning issue opens 24 h before `ttl` ends. After that, the hourly run
-  destroys through `sandbox-ttl`, checks that nothing tagged `lab=<slug>` remains, and opens a PR
-  recording `tornDownAt`. GitHub disables schedules in public repos after 60 days without
-  activity, so a lab must not outlive that.
+- **Destroy now:** use the two-stage preview/approved destroy/verify steps below.
+- **TTL reminder:** warn 24 h before expiration; automatic deletion is disabled for this full lab
+  until a safe both-stage destroy-only fallback is validated and explicitly approved. Never rely on
+  a scheduled GitHub workflow as the sole safeguard. No automatic public teardown PR.
 
 ## Lab-specific procedures
 
@@ -78,3 +77,10 @@ The input lifecycle rule aborts abandoned multipart uploads after one day, but p
 Production-style prerequisites: complete AWS-only bootstrap with the dedicated sandbox and approved US East primary region, verify Signer permissions and separate signing root state, run approved signing job and review manifest. Main plan refuses an absent signed release. Confirm endpoints, encryption, replica object arrival, access/flow logs and unsigned-artifact rejection in sandbox. Keep strict teardown: destroy workload before artifact stage, verify both states and delayed KMS deletion, preserve evidence. Existing bootstrap destroy-role allowlist must be reviewed for all new resource/API delete operations; do not apply until compatible.
 
 Cost discipline approved: build, deploy only after explicit approved plan, prove synthetic integration, record and export evidence, request immediate same-session teardown approval, destroy workload and signing stage, verify both regional inventories and KMS pending deletion and final deletion. Use saved plans and scoped cleanup roles only, never blanket account sweeps or unapproved deletes. Bootstrap state/roles/budget are separate reusable infrastructure; their retention is a separate owner decision. Review exact cleanup API permissions before applying anything.
+
+### Same-session reviewed cleanup (supersedes the legacy teardown instructions above)
+1. Capture live synthetic sample results, event replay/duplicates, observed DLQ and alarm, signed-code and KMS/replica evidence, timings and relevant logs; keep data sanitized.
+2. From the approved main branch of this lab's repo, use Actions → destroy → Run workflow → mode preview. Protected sandbox approval allows read-only planning of both workload and signer states. The run summary shows delete counts, addresses and a 64-character inventory fingerprint. No raw plan, credentials, resource IDs or state are published.
+3. Review the resource set and approve this separately. Dispatch mode destroy with exact lab slug and reviewed fingerprint, then approve protected environment. The runner refreshes both states, rejects all non-delete actions, wrong account, foreign objects and changed deletion inventory, verifies saved plan file hashes, then applies its reviewed deletion scope workload first, signing second. A changed fingerprint forces a fresh preview. Never run a blanket account-wide destroy.
+4. Verify both states are empty and query tags in both Virginia and Ohio. If active/unknown resources remain, fail and investigate; if only keys pending deletion or canceled Signer records remain, record pending final verification without falsely claiming zero resources. Use mode verify to recheck later. KMS keys scheduled for deletion have a waiting period; record scheduled states and final observed absence.
+5. No automatic public PR after teardown. Atlas prepares documentation and case-study changes; Lucien approves publishing. Keep the hourly TTL warning as backstop; auto-delete TTL is disabled in this full lab until BOTH stage cleanup roles and explicit fallback approval are validated. Do not leave a workload running while waiting for this. The account-level bootstrap is separate.

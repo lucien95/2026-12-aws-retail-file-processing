@@ -79,8 +79,20 @@ class Workflows(unittest.TestCase):
         self.assertIn("action == 'destroy'", ttl)
         self.assertIn("environment: sandbox ", manual)
         self.assertIn("github.event_name == 'workflow_dispatch'", manual)
-        for block in (ttl, manual):
-            self.assertIn("tools/verify_teardown.sh", block)
+        self.assertIn("tools/verify_teardown.sh", ttl)
+        self.assertIn("&& false", ttl)
+        self.assertIn("tools/cleanup_workflow.sh", manual)
+        self.assertIn("EXPECTED_FINGERPRINT", manual)
+        self.assertIn("github.ref == 'refs/heads/main'", manual)
+        script = (ROOT / "tools/cleanup_workflow.sh").read_text()
+        self.assertIn("plan -destroy", script)
+        self.assertIn("cleanup_plan.py", script)
+        self.assertIn("--expected", script)
+        self.assertIn("plan_integrity.py verify", script)
+        self.assertIn("cleanup_inventory.py", script)
+        self.assertIn("signing/terraform.tfstate", script)
+        self.assertNotIn("destroy -auto-approve", manual)
+        self.assertNotIn("git push", destroy["record"])
 
     def test_the_pr_never_sees_plan_values(self):
         plan = jobs(wf("plan.yml"))["plan"]

@@ -17,3 +17,6 @@ Cloud setup pending — plan/apply after lab-bootstrap is applied. Never apply o
 
 ## Local validation status
 82 Python tests, 3 mocked Terraform tests, format, validate, lint and workflow checks passed. The original Trivy S3 encryption finding has been resolved through the approved customer-managed KMS key. Production hardening adds private multi-AZ networking, flow logs and X-Ray, KMS for data/logs, S3 audit and cross-region object replication, and Enforce-mode signed releases. The latest gate has 16 design-disposition findings concentrated in source-queue DLQ, regional audit/packing artifacts, terminal log-target encryption and event notification applicability. See [security review](docs/security-review.md) and [local verification evidence](docs/evidence/local-validation.md). No exceptions have been accepted. Signing-stage and workload cloud runs are pending.
+
+### Same-session cleanup
+The protected two-stage teardown workflow previews and fingerprints the exact deletion inventory, then runs only after separate approval. It verifies both Terraform states and regional inventory, distinguishes pending KMS deletion/canceled signer records, and never auto-publishes. See docs/runbook.md.

@@ -9,11 +9,13 @@ Lab metadata lives in `lab.json` (the single source). Sandbox identifiers live i
 
 1. **Sandbox account/project only.** Refuse any other account, project, profile or credential, even
    when asked. The AWS provider pins `allowed_account_ids`; the workflows check the signed-in account.
-2. **Never apply or destroy without Lucien's explicit approval**, except the scheduled TTL destroy of
-   an expired sandbox lab, which is warned 24 h ahead (destroy.yml → `sandbox-ttl`). Never run
-   `terraform apply` or `destroy` locally against the sandbox: apply.yml and destroy.yml are the paths.
-3. **Every lab ends destroyed.** Record the final cost in `docs/cost.md` from the billing export, along
-   with `tornDownAt`.
+2. **Never apply or destroy without Lucien's explicit approval.** The full AWS lab uses a protected
+   two-stage cleanup preview and reviewed deletion fingerprint. TTL is a warning-only safety reminder
+   until a two-stage destroy-only path is validated and explicitly approved. Never run
+   `terraform apply` or `destroy` locally against the sandbox: reviewed workflow paths only.
+3. **Every lab ends destroyed.** Prefer same-session cleanup after proof; verify workload and signing
+   state plus both regional inventories, and distinguish KMS pending deletion. Record actual cost in
+   `docs/cost.md` and final `tornDownAt` only when verified.
 4. **Honesty.** The lab is labelled "lab · reference implementation". Every metric comes from captured
    evidence in `docs/evidence/` or a linked run. Anything not run is marked **NOT YET EXECUTED**.
    Never estimate a number or invent a result.
