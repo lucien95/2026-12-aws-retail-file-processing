@@ -1,0 +1,1116 @@
+{
+  "version": 1,
+  "documentSettings": {
+    "units": "px"
+  },
+  "pages": [
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "settings": {
+        "fillColor": "#FFFFFF",
+        "autoTiling": false,
+        "size": {
+          "type": "custom",
+          "w": 1600,
+          "h": 1000
+        }
+      },
+      "shapes": [
+        {
+          "id": "top-rule",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 35,
+            "y": 20,
+            "w": 1530,
+            "h": 3
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFB020"
+            },
+            "stroke": {
+              "color": "#FFB020",
+              "width": 1
+            }
+          },
+          "zIndex": 6
+        },
+        {
+          "id": "header",
+          "type": "text",
+          "boundingBox": {
+            "x": 35,
+            "y": 31,
+            "w": 1530,
+            "h": 44
+          },
+          "text": "<div style=\"font-family:Menlo;font-size:30px;text-align:left;color:#1B1F23\"><b>AWS \u00b7 Retail file processing</b></div>",
+          "zIndex": 8
+        },
+        {
+          "id": "subtitle",
+          "type": "text",
+          "boundingBox": {
+            "x": 35,
+            "y": 55,
+            "w": 1530,
+            "h": 26
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:left;color:#1B1F23\">Project 001 \u00b7 Reference architecture \u00b7 Planned, not deployed</div>",
+          "zIndex": 8
+        },
+        {
+          "id": "delivery",
+          "type": "rectangleContainer",
+          "boundingBox": {
+            "x": 35,
+            "y": 137,
+            "w": 1530,
+            "h": 192
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#F2F3F5"
+            },
+            "stroke": {
+              "color": "#9AA0A6",
+              "width": 1,
+              "style": "solid"
+            },
+            "rounding": 6
+          },
+          "containerTitle": {
+            "text": "Delivery \u00b7 GitHub Actions \u00b7 keyless"
+          },
+          "magnetize": true,
+          "assistedLayout": false,
+          "zIndex": 0
+        },
+        {
+          "id": "repo",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 65,
+            "y": 186,
+            "w": 204,
+            "h": 86
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#9AA0A6",
+              "width": 1,
+              "style": "solid"
+            },
+            "rounding": 6
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center;color:#1B1F23\"><b>GitHub repository</b><br>Terraform + Python</div>",
+          "zIndex": 6
+        },
+        {
+          "id": "gates",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 312,
+            "y": 186,
+            "w": 204,
+            "h": 86
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#E8A317",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 6
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center;color:#1B1F23\"><b>PR quality gates</b><br>Tests \u00b7 security scans</div>",
+          "zIndex": 6
+        },
+        {
+          "id": "oidc",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 559,
+            "y": 186,
+            "w": 204,
+            "h": 86
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#9AA0A6",
+              "width": 1,
+              "style": "solid"
+            },
+            "rounding": 6
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center;color:#1B1F23\"><b>OIDC \u2192 IAM</b><br>Short-lived CI identity</div>",
+          "zIndex": 6
+        },
+        {
+          "id": "sign",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 806,
+            "y": 186,
+            "w": 204,
+            "h": 86
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#9AA0A6",
+              "width": 1,
+              "style": "solid"
+            },
+            "rounding": 6
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center;color:#1B1F23\"><b>Build + AWS Signer</b><br>Immutable signed ZIP</div>",
+          "zIndex": 6
+        },
+        {
+          "id": "plan",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1053,
+            "y": 186,
+            "w": 204,
+            "h": 86
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#E8A317",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 6
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center;color:#1B1F23\"><b>Terraform saved plan</b><br>SHA-256 + approval</div>",
+          "zIndex": 6
+        },
+        {
+          "id": "apply",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1300,
+            "y": 186,
+            "w": 204,
+            "h": 86
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#E8A317",
+              "width": 2,
+              "style": "solid"
+            },
+            "rounding": 6
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center;color:#1B1F23\"><b>Apply exact plan</b><br>Enforce signed code</div>",
+          "zIndex": 6
+        },
+        {
+          "id": "delivery-note",
+          "type": "text",
+          "boundingBox": {
+            "x": 65,
+            "y": 285,
+            "w": 1470,
+            "h": 29
+          },
+          "text": "<div style=\"font-family:Arial;font-size:15px;text-align:left;color:#1B1F23\">Lab controls \u00b7 $5/month budget alert (not a cap) \u00b7 deploy \u2192 test \u2192 collect evidence \u2192 approved destroy</div>",
+          "zIndex": 8
+        },
+        {
+          "id": "primary",
+          "type": "rectangleContainer",
+          "boundingBox": {
+            "x": 195,
+            "y": 392,
+            "w": 1095,
+            "h": 518
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#F2F3F5"
+            },
+            "stroke": {
+              "color": "#9AA0A6",
+              "width": 1,
+              "style": "solid"
+            },
+            "rounding": 6
+          },
+          "containerTitle": {
+            "text": "AWS sandbox \u00b7 Primary region \u00b7 us-east-1 (N. Virginia)"
+          },
+          "magnetize": true,
+          "assistedLayout": false,
+          "zIndex": 0
+        },
+        {
+          "id": "secondary",
+          "type": "rectangleContainer",
+          "boundingBox": {
+            "x": 1320,
+            "y": 392,
+            "w": 245,
+            "h": 518
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#F2F3F5"
+            },
+            "stroke": {
+              "color": "#9AA0A6",
+              "width": 1,
+              "style": "solid"
+            },
+            "rounding": 6
+          },
+          "containerTitle": {
+            "text": "Replica \u00b7 us-east-2"
+          },
+          "magnetize": true,
+          "assistedLayout": false,
+          "zIndex": 0
+        },
+        {
+          "id": "uploader",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 35,
+            "y": 508,
+            "w": 132,
+            "h": 100
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#9AA0A6",
+              "width": 1,
+              "style": "solid"
+            },
+            "rounding": 6
+          },
+          "text": "<div style=\"font-family:Arial;font-size:16px;text-align:center;color:#1B1F23\"><b>Retail stores</b><br>Synthetic CSV files<br>Scoped upload identity</div>",
+          "zIndex": 6
+        },
+        {
+          "id": "vpc",
+          "type": "rectangleContainer",
+          "boundingBox": {
+            "x": 655,
+            "y": 470,
+            "w": 295,
+            "h": 237
+          },
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#9AA0A6",
+              "width": 1,
+              "style": "solid"
+            },
+            "rounding": 6
+          },
+          "containerTitle": {
+            "text": "Private VPC \u00b7 two AZs"
+          },
+          "magnetize": true,
+          "assistedLayout": false,
+          "zIndex": 0
+        },
+        {
+          "id": "input",
+          "type": "namedShape",
+          "className": "ArchAmazonSimpleStorageServiceAWS2024",
+          "boundingBox": {
+            "x": 239.0,
+            "y": 510,
+            "w": 78,
+            "h": 78
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center;color:#1B1F23\"><b>Amazon S3</b><br>Versioned input \u00b7 SSE-KMS</div>",
+          "zIndex": 6
+        },
+        {
+          "id": "queue",
+          "type": "namedShape",
+          "className": "ArchAmazonSimpleQueueServiceAWS2024",
+          "boundingBox": {
+            "x": 471.0,
+            "y": 510,
+            "w": 78,
+            "h": 78
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center;color:#1B1F23\"><b>Amazon SQS</b><br>Standard \u00b7 180s visibility</div>",
+          "zIndex": 6
+        },
+        {
+          "id": "worker",
+          "type": "namedShape",
+          "className": "ArchAWSLambdaAWS2024",
+          "boundingBox": {
+            "x": 763.0,
+            "y": 510,
+            "w": 78,
+            "h": 78
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center;color:#1B1F23\"><b>AWS Lambda</b><br>Python \u00b7 signed ZIP \u00b7 5 concurrent</div>",
+          "zIndex": 6
+        },
+        {
+          "id": "ddb",
+          "type": "namedShape",
+          "className": "ArchAmazonDynamoDBAWS2024",
+          "boundingBox": {
+            "x": 1109.0,
+            "y": 510,
+            "w": 78,
+            "h": 78
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center;color:#1B1F23\"><b>Amazon DynamoDB</b><br>One result / object version \u00b7 KMS</div>",
+          "zIndex": 6
+        },
+        {
+          "id": "replica",
+          "type": "namedShape",
+          "className": "ArchAmazonSimpleStorageServiceAWS2024",
+          "boundingBox": {
+            "x": 1403.0,
+            "y": 510,
+            "w": 78,
+            "h": 78
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center;color:#1B1F23\"><b>Amazon S3 replica</b><br>Versioned \u00b7 regional KMS</div>",
+          "zIndex": 6
+        },
+        {
+          "id": "vpc-detail",
+          "type": "text",
+          "boundingBox": {
+            "x": 670,
+            "y": 645,
+            "w": 265,
+            "h": 48
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center;color:#1B1F23\"><b>Private subnets in 2 AZs</b><br>S3 + DynamoDB gateway endpoints<br>No internet gateway / NAT</div>",
+          "zIndex": 8
+        },
+        {
+          "id": "read-label",
+          "type": "text",
+          "boundingBox": {
+            "x": 330,
+            "y": 428,
+            "w": 300,
+            "h": 24
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center;color:#1B1F23\">4. Get exact object version via S3 gateway</div>",
+          "zIndex": 8
+        },
+        {
+          "id": "repl-label",
+          "type": "text",
+          "boundingBox": {
+            "x": 940,
+            "y": 395,
+            "w": 330,
+            "h": 20
+          },
+          "text": "<div style=\"font-family:Arial;font-size:13px;text-align:center;color:#1B1F23\">Asynchronous encrypted object replica</div>",
+          "zIndex": 8
+        },
+        {
+          "id": "audit",
+          "type": "namedShape",
+          "className": "ArchAmazonSimpleStorageServiceAWS2024",
+          "boundingBox": {
+            "x": 244.0,
+            "y": 765,
+            "w": 68,
+            "h": 68
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center;color:#1B1F23\"><b>S3 access logs</b><br>Private terminal SSE-S3</div>",
+          "zIndex": 6
+        },
+        {
+          "id": "dlq",
+          "type": "namedShape",
+          "className": "ArchAmazonSimpleQueueServiceAWS2024",
+          "boundingBox": {
+            "x": 476.0,
+            "y": 765,
+            "w": 68,
+            "h": 68
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center;color:#1B1F23\"><b>SQS dead-letter queue</b><br>5 receives \u00b7 investigate poison files</div>",
+          "zIndex": 6
+        },
+        {
+          "id": "iam",
+          "type": "namedShape",
+          "className": "ArchAWSIdentityandAccessManagementAWS2024",
+          "boundingBox": {
+            "x": 696.0,
+            "y": 765,
+            "w": 68,
+            "h": 68
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center;color:#1B1F23\"><b>IAM + KMS</b><br>Least privilege \u00b7 rotating CMKs</div>",
+          "zIndex": 6
+        },
+        {
+          "id": "obs",
+          "type": "namedShape",
+          "className": "ArchAmazonCloudWatchAWS2024",
+          "boundingBox": {
+            "x": 1114.0,
+            "y": 765,
+            "w": 68,
+            "h": 68
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center;color:#1B1F23\"><b>CloudWatch + X-Ray</b><br>DLQ / queue age alarms \u00b7 encrypted logs</div>",
+          "zIndex": 6
+        },
+        {
+          "id": "repaudit",
+          "type": "namedShape",
+          "className": "ArchAmazonSimpleStorageServiceAWS2024",
+          "boundingBox": {
+            "x": 1408.0,
+            "y": 765,
+            "w": 68,
+            "h": 68
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center;color:#1B1F23\"><b>S3 access logs</b><br>Private terminal SSE-S3</div>",
+          "zIndex": 6
+        },
+        {
+          "id": "retry-note",
+          "type": "text",
+          "boundingBox": {
+            "x": 409,
+            "y": 697,
+            "w": 205,
+            "h": 23
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center;color:#1B1F23\">Failed messages only</div>",
+          "zIndex": 8
+        },
+        {
+          "id": "observe-label",
+          "type": "text",
+          "boundingBox": {
+            "x": 971,
+            "y": 695,
+            "w": 291,
+            "h": 24
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center;color:#1B1F23\">Logs \u00b7 traces \u00b7 VPC flow logs</div>",
+          "zIndex": 8
+        },
+        {
+          "id": "regional-note",
+          "type": "text",
+          "boundingBox": {
+            "x": 1340,
+            "y": 640,
+            "w": 205,
+            "h": 57
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center;color:#1B1F23\"><b>Object replica only</b><br>Not application failover</div>",
+          "zIndex": 8
+        },
+        {
+          "id": "runtime-note",
+          "type": "text",
+          "boundingBox": {
+            "x": 210,
+            "y": 910,
+            "w": 1060,
+            "h": 27
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:center;color:#1B1F23\">At-least-once delivery \u00b7 hash(bucket/key/version) + conditional write suppresses duplicates \u00b7 new versions process independently</div>",
+          "zIndex": 8
+        },
+        {
+          "id": "budget-footer",
+          "type": "text",
+          "boundingBox": {
+            "x": 35,
+            "y": 930,
+            "w": 1530,
+            "h": 25
+          },
+          "text": "<div style=\"font-family:Arial;font-size:14px;text-align:left;color:#1B1F23\">Amber: request path   \u00b7   Grey: delivery / operations   \u00b7   Dashed: async / telemetry</div>",
+          "zIndex": 8
+        },
+        {
+          "id": "footer",
+          "type": "text",
+          "boundingBox": {
+            "x": 35,
+            "y": 959,
+            "w": 1530,
+            "h": 25
+          },
+          "text": "<div style=\"font-family:Menlo;font-size:14px;text-align:right;color:#1B1F23\">cloudwithlucien \u00b7 lab \u00b7 planned</div>",
+          "zIndex": 8
+        }
+      ],
+      "lines": [
+        {
+          "id": "ci-0",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "repo",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            },
+            "style": "none"
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "gates",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            },
+            "style": "arrow"
+          },
+          "stroke": {
+            "color": "#5F6368",
+            "width": 1,
+            "style": "solid"
+          },
+          "zIndex": 3
+        },
+        {
+          "id": "ci-1",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "gates",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            },
+            "style": "none"
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "oidc",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            },
+            "style": "arrow"
+          },
+          "stroke": {
+            "color": "#5F6368",
+            "width": 1,
+            "style": "solid"
+          },
+          "zIndex": 3
+        },
+        {
+          "id": "ci-2",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "oidc",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            },
+            "style": "none"
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "sign",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            },
+            "style": "arrow"
+          },
+          "stroke": {
+            "color": "#5F6368",
+            "width": 1,
+            "style": "solid"
+          },
+          "zIndex": 3
+        },
+        {
+          "id": "ci-3",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "sign",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            },
+            "style": "none"
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "plan",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            },
+            "style": "arrow"
+          },
+          "stroke": {
+            "color": "#5F6368",
+            "width": 1,
+            "style": "solid"
+          },
+          "zIndex": 3
+        },
+        {
+          "id": "ci-4",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "plan",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            },
+            "style": "none"
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "apply",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            },
+            "style": "arrow"
+          },
+          "stroke": {
+            "color": "#5F6368",
+            "width": 1,
+            "style": "solid"
+          },
+          "zIndex": 3
+        },
+        {
+          "id": "upload",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "uploader",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            },
+            "style": "none"
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "input",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            },
+            "style": "arrow"
+          },
+          "stroke": {
+            "color": "#E8A317",
+            "width": 1.8,
+            "style": "solid"
+          },
+          "zIndex": 3,
+          "text": [
+            {
+              "text": "<span style=\"font-family:Arial;font-size:13px;color:#1B1F23\">1. TLS upload</span>",
+              "position": 0.5,
+              "side": "top"
+            }
+          ]
+        },
+        {
+          "id": "notify",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "input",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            },
+            "style": "none"
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "queue",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            },
+            "style": "arrow"
+          },
+          "stroke": {
+            "color": "#E8A317",
+            "width": 1.8,
+            "style": "solid"
+          },
+          "zIndex": 3,
+          "text": [
+            {
+              "text": "<span style=\"font-family:Arial;font-size:13px;color:#1B1F23\">2. ObjectCreated</span>",
+              "position": 0.5,
+              "side": "top"
+            }
+          ]
+        },
+        {
+          "id": "poll",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "queue",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            },
+            "style": "none"
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "worker",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            },
+            "style": "arrow"
+          },
+          "stroke": {
+            "color": "#E8A317",
+            "width": 1.8,
+            "style": "solid"
+          },
+          "zIndex": 3,
+          "text": [
+            {
+              "text": "<span style=\"font-family:Arial;font-size:13px;color:#1B1F23\">3. Managed poll</span>",
+              "position": 0.5,
+              "side": "top"
+            }
+          ]
+        },
+        {
+          "id": "write",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "worker",
+            "position": {
+              "x": 1,
+              "y": 0.5
+            },
+            "style": "none"
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "ddb",
+            "position": {
+              "x": 0,
+              "y": 0.5
+            },
+            "style": "arrow"
+          },
+          "stroke": {
+            "color": "#E8A317",
+            "width": 1.8,
+            "style": "solid"
+          },
+          "zIndex": 3,
+          "text": [
+            {
+              "text": "<span style=\"font-family:Arial;font-size:13px;color:#1B1F23\">5. Conditional PutItem</span>",
+              "position": 0.5,
+              "side": "top"
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "worker",
+            "position": {
+              "x": 0,
+              "y": 0.15
+            },
+            "style": "none"
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "input",
+            "position": {
+              "x": 1,
+              "y": 0.15
+            },
+            "style": "arrow"
+          },
+          "stroke": {
+            "color": "#E8A317",
+            "width": 1.8,
+            "style": "solid"
+          },
+          "zIndex": 3,
+          "joints": [
+            {
+              "x": 742,
+              "y": 521.7
+            },
+            {
+              "x": 742,
+              "y": 454
+            },
+            {
+              "x": 337,
+              "y": 454
+            },
+            {
+              "x": 337,
+              "y": 521.7
+            }
+          ]
+        },
+        {
+          "id": "crr",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "input",
+            "position": {
+              "x": 0.5,
+              "y": 0
+            },
+            "style": "none"
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "replica",
+            "position": {
+              "x": 0.5,
+              "y": 0
+            },
+            "style": "arrow"
+          },
+          "stroke": {
+            "color": "#5F6368",
+            "width": 1,
+            "style": "dashed"
+          },
+          "zIndex": 3,
+          "joints": [
+            {
+              "x": 278,
+              "y": 415
+            },
+            {
+              "x": 1442,
+              "y": 415
+            }
+          ]
+        },
+        {
+          "id": "audit-primary",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "input",
+            "position": {
+              "x": 0,
+              "y": 0.7
+            },
+            "style": "none"
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "audit",
+            "position": {
+              "x": 0,
+              "y": 0.4
+            },
+            "style": "arrow"
+          },
+          "stroke": {
+            "color": "#5F6368",
+            "width": 1,
+            "style": "dashed"
+          },
+          "zIndex": 3,
+          "joints": [
+            {
+              "x": 217,
+              "y": 564.6
+            },
+            {
+              "x": 217,
+              "y": 792.2
+            }
+          ]
+        },
+        {
+          "id": "failed-receives",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "queue",
+            "position": {
+              "x": 1,
+              "y": 0.85
+            },
+            "style": "none"
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "dlq",
+            "position": {
+              "x": 1,
+              "y": 0.2
+            },
+            "style": "arrow"
+          },
+          "stroke": {
+            "color": "#5F6368",
+            "width": 1,
+            "style": "dashed"
+          },
+          "zIndex": 3,
+          "joints": [
+            {
+              "x": 572,
+              "y": 576.3
+            },
+            {
+              "x": 572,
+              "y": 778.6
+            }
+          ]
+        },
+        {
+          "id": "observe",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "worker",
+            "position": {
+              "x": 1,
+              "y": 0.85
+            },
+            "style": "none"
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "obs",
+            "position": {
+              "x": 0,
+              "y": 0.4
+            },
+            "style": "arrow"
+          },
+          "stroke": {
+            "color": "#5F6368",
+            "width": 1,
+            "style": "dashed"
+          },
+          "zIndex": 3,
+          "joints": [
+            {
+              "x": 966,
+              "y": 576.3
+            },
+            {
+              "x": 966,
+              "y": 792.2
+            }
+          ]
+        },
+        {
+          "id": "audit-replica",
+          "lineType": "straight",
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "replica",
+            "position": {
+              "x": 1,
+              "y": 0.7
+            },
+            "style": "none"
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "repaudit",
+            "position": {
+              "x": 1,
+              "y": 0.4
+            },
+            "style": "arrow"
+          },
+          "stroke": {
+            "color": "#5F6368",
+            "width": 1,
+            "style": "dashed"
+          },
+          "zIndex": 3,
+          "joints": [
+            {
+              "x": 1511,
+              "y": 564.6
+            },
+            {
+              "x": 1511,
+              "y": 792.2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

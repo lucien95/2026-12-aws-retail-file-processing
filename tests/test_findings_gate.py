@@ -156,6 +156,16 @@ class Committed(unittest.TestCase):
             for section in ADR_SECTIONS:
                 self.assertIn(section, text, f"{adr.name} lacks {section}")
 
+    def test_teardown_exception_does_not_cover_another_workflow(self):
+        exceptions = json.loads((ROOT / "security/exceptions.json").read_text())["exceptions"]
+        ex = next(e for e in exceptions if e["id"] == "CKV_GHA_7")
+        destroy = Finding("checkov", "CKV_GHA_7", ("on(destroy)", ".github/workflows/destroy.yml"), "")
+        other = Finding("checkov", "CKV_GHA_7", ("on(destroy)", ".github/workflows/build.yml"), "")
+        failures, _, accepted = evaluate([destroy, other], [ex], TODAY)
+        self.assertEqual(accepted, 1)
+        self.assertEqual(len(failures), 1)
+        self.assertIn(".github/workflows/build.yml", failures[0])
+
     def test_every_design_exception_cites_an_adr_that_names_its_check(self):
         for ex in json.loads((ROOT / "security/exceptions.json").read_text())["exceptions"]:
             if ex["kind"] == "design":

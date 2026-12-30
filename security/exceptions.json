@@ -1,4 +1,192 @@
 {
   "$comment": "Scoped exceptions for Checkov and Trivy findings (tools/findings_gate.py). Every entry has id, tool (checkov|trivy), scope (a resource address or file path; glob allowed, not only wildcards), reason, owner, accepted and a kind. kind temporary: a finding to fix; expires at most 30 days after accepted, plus issue. kind design: a deliberate choice; adr (an existing docs/adr/NNNN-*.md that names the check) and review_by at most 12 months after accepted; no expires. The gate fails on an expired or due entry, on a malformed one, and on a design entry that matches nothing. Secrets (Gitleaks) allow no exceptions.",
-  "exceptions": []
+  "exceptions": [
+    {
+      "tool": "checkov",
+      "id": "CKV_AWS_116",
+      "scope": "aws_lambda_function.worker",
+      "reason": "SQS event-source redrive policy owns retries and DLQ; asynchronous Lambda DLQ does not govern SQS polling.",
+      "owner": "lucien",
+      "accepted": "2026-12-29",
+      "kind": "design",
+      "adr": "docs/adr/0006-scoped-scanner-dispositions.md",
+      "review_by": "2027-03-29"
+    },
+    {
+      "tool": "checkov",
+      "id": "CKV_AWS_145",
+      "scope": "aws_s3_bucket.audit_primary",
+      "reason": "Terminal S3 server-access-log destination must use SSE-S3 for delivery; remain private, encrypted and scoped.",
+      "owner": "lucien",
+      "accepted": "2026-12-29",
+      "kind": "design",
+      "adr": "docs/adr/0006-scoped-scanner-dispositions.md",
+      "review_by": "2027-03-29"
+    },
+    {
+      "tool": "trivy",
+      "id": "AWS-0132",
+      "scope": "aws_s3_bucket_server_side_encryption_configuration.audit_primary",
+      "reason": "Terminal S3 server-access-log destination requires SSE-S3; no CMK exception for workload or signing artifact data.",
+      "owner": "lucien",
+      "accepted": "2026-12-29",
+      "kind": "design",
+      "adr": "docs/adr/0006-scoped-scanner-dispositions.md",
+      "review_by": "2027-03-29"
+    },
+    {
+      "tool": "checkov",
+      "id": "CKV_AWS_145",
+      "scope": "aws_s3_bucket.audit_replica",
+      "reason": "Terminal S3 server-access-log destination must use SSE-S3 for delivery; remain private, encrypted and scoped.",
+      "owner": "lucien",
+      "accepted": "2026-12-29",
+      "kind": "design",
+      "adr": "docs/adr/0006-scoped-scanner-dispositions.md",
+      "review_by": "2027-03-29"
+    },
+    {
+      "tool": "trivy",
+      "id": "AWS-0132",
+      "scope": "aws_s3_bucket_server_side_encryption_configuration.audit_replica",
+      "reason": "Terminal S3 server-access-log destination requires SSE-S3; no CMK exception for workload or signing artifact data.",
+      "owner": "lucien",
+      "accepted": "2026-12-29",
+      "kind": "design",
+      "adr": "docs/adr/0006-scoped-scanner-dispositions.md",
+      "review_by": "2027-03-29"
+    },
+    {
+      "tool": "checkov",
+      "id": "CKV_AWS_145",
+      "scope": "aws_s3_bucket.audit",
+      "reason": "Terminal S3 server-access-log destination must use SSE-S3 for delivery; remain private, encrypted and scoped.",
+      "owner": "lucien",
+      "accepted": "2026-12-29",
+      "kind": "design",
+      "adr": "docs/adr/0006-scoped-scanner-dispositions.md",
+      "review_by": "2027-03-29"
+    },
+    {
+      "tool": "trivy",
+      "id": "AWS-0132",
+      "scope": "aws_s3_bucket_server_side_encryption_configuration.audit",
+      "reason": "Terminal S3 server-access-log destination requires SSE-S3; no CMK exception for workload or signing artifact data.",
+      "owner": "lucien",
+      "accepted": "2026-12-29",
+      "kind": "design",
+      "adr": "docs/adr/0006-scoped-scanner-dispositions.md",
+      "review_by": "2027-03-29"
+    },
+    {
+      "tool": "checkov",
+      "id": "CKV_AWS_144",
+      "scope": "aws_s3_bucket.audit_primary",
+      "reason": "Workload input object CRR is enabled; regional terminal audit or reproducible signing artifact is outside this lab's replication scope; no full DR claim.",
+      "owner": "lucien",
+      "accepted": "2026-12-29",
+      "kind": "design",
+      "adr": "docs/adr/0006-scoped-scanner-dispositions.md",
+      "review_by": "2027-03-29"
+    },
+    {
+      "tool": "checkov",
+      "id": "CKV_AWS_144",
+      "scope": "aws_s3_bucket.audit_replica",
+      "reason": "Workload input object CRR is enabled; regional terminal audit or reproducible signing artifact is outside this lab's replication scope; no full DR claim.",
+      "owner": "lucien",
+      "accepted": "2026-12-29",
+      "kind": "design",
+      "adr": "docs/adr/0006-scoped-scanner-dispositions.md",
+      "review_by": "2027-03-29"
+    },
+    {
+      "tool": "checkov",
+      "id": "CKV_AWS_144",
+      "scope": "aws_s3_bucket.artifact",
+      "reason": "Workload input object CRR is enabled; regional terminal audit or reproducible signing artifact is outside this lab's replication scope; no full DR claim.",
+      "owner": "lucien",
+      "accepted": "2026-12-29",
+      "kind": "design",
+      "adr": "docs/adr/0006-scoped-scanner-dispositions.md",
+      "review_by": "2027-03-29"
+    },
+    {
+      "tool": "checkov",
+      "id": "CKV_AWS_144",
+      "scope": "aws_s3_bucket.audit",
+      "reason": "Workload input object CRR is enabled; regional terminal audit or reproducible signing artifact is outside this lab's replication scope; no full DR claim.",
+      "owner": "lucien",
+      "accepted": "2026-12-29",
+      "kind": "design",
+      "adr": "docs/adr/0006-scoped-scanner-dispositions.md",
+      "review_by": "2027-03-29"
+    },
+    {
+      "tool": "checkov",
+      "id": "CKV2_AWS_62",
+      "scope": "aws_s3_bucket.audit_primary",
+      "reason": "Non-ingestion destination must not emit processing triggers; only primary S3 input notifies SQS.",
+      "owner": "lucien",
+      "accepted": "2026-12-29",
+      "kind": "design",
+      "adr": "docs/adr/0006-scoped-scanner-dispositions.md",
+      "review_by": "2027-03-29"
+    },
+    {
+      "tool": "checkov",
+      "id": "CKV2_AWS_62",
+      "scope": "aws_s3_bucket.audit_replica",
+      "reason": "Non-ingestion destination must not emit processing triggers; only primary S3 input notifies SQS.",
+      "owner": "lucien",
+      "accepted": "2026-12-29",
+      "kind": "design",
+      "adr": "docs/adr/0006-scoped-scanner-dispositions.md",
+      "review_by": "2027-03-29"
+    },
+    {
+      "tool": "checkov",
+      "id": "CKV2_AWS_62",
+      "scope": "aws_s3_bucket.replica",
+      "reason": "Non-ingestion destination must not emit processing triggers; only primary S3 input notifies SQS.",
+      "owner": "lucien",
+      "accepted": "2026-12-29",
+      "kind": "design",
+      "adr": "docs/adr/0006-scoped-scanner-dispositions.md",
+      "review_by": "2027-03-29"
+    },
+    {
+      "tool": "checkov",
+      "id": "CKV2_AWS_62",
+      "scope": "aws_s3_bucket.artifact",
+      "reason": "Non-ingestion destination must not emit processing triggers; only primary S3 input notifies SQS.",
+      "owner": "lucien",
+      "accepted": "2026-12-29",
+      "kind": "design",
+      "adr": "docs/adr/0006-scoped-scanner-dispositions.md",
+      "review_by": "2027-03-29"
+    },
+    {
+      "tool": "checkov",
+      "id": "CKV2_AWS_62",
+      "scope": "aws_s3_bucket.audit",
+      "reason": "Non-ingestion destination must not emit processing triggers; only primary S3 input notifies SQS.",
+      "owner": "lucien",
+      "accepted": "2026-12-29",
+      "kind": "design",
+      "adr": "docs/adr/0006-scoped-scanner-dispositions.md",
+      "review_by": "2027-03-29"
+    },
+    {
+      "tool": "checkov",
+      "id": "CKV_GHA_7",
+      "scope": ".github/workflows/destroy.yml",
+      "reason": "Operational teardown, not an artifact build; explicit mode, exact slug and reviewed deletion fingerprint are required safety controls.",
+      "owner": "lucien",
+      "accepted": "2026-12-29",
+      "kind": "design",
+      "adr": "docs/adr/0007-teardown-confirmation-inputs.md",
+      "review_by": "2027-03-29"
+    }
+  ]
 }
