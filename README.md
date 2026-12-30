@@ -14,3 +14,6 @@ Retail stores submit synthetic CSV files. Versioned S3 feeds standard SQS; Lambd
 
 ## Cloud gate
 Cloud setup pending — plan/apply after lab-bootstrap is applied. Never apply or destroy locally; use the approved GitHub Actions workflows after configuring the sandbox and obtaining Lucien's authorization. No claims of live results, costs or teardown until measured. Lucidchart export pending.
+
+## Local validation status
+82 Python tests, 3 mocked Terraform tests, format, validate, lint and workflow checks passed. Security gate has one unresolved encryption finding; see [local verification evidence](docs/evidence/local-validation.md). Full CI is not green yet.

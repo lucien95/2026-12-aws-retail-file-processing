@@ -1,0 +1,14 @@
+# Local validation — 2026-12-29 Eastern
+
+This is local-only evidence, not an AWS deployment.
+
+- Terraform fmt (pinned Docker image): pass.
+- Terraform init with backend disabled and validate: pass.
+- Terraform test: 3 passed using mock provider only.
+- TFLint: pass.
+- Python unit tests (pinned Docker image): 82 passed, including 6 lab-specific tests. Tests prove sample aggregation (2 rows, 5 units, 37.00), versioned reads, duplicate result suppression, partial failures, foreign bucket rejection and packaged source consistency using fakes.
+- Checkov and Trivy ran; findings gate: 1 unaccepted gated finding, AWS-0132, S3 should use customer managed keys. This is not suppressed. Existing input bucket uses SSE-S3, public access blocked and TLS enforced. Encryption choice awaits review.
+- Gitleaks history, uncommitted and staged checks: no leaks found.
+- Actionlint: pass. Zizmor: no findings.
+- Full make ci is NOT passing because the encryption gate failed. No real AWS identity or backend was accessed.
+- Lucidchart import/export, cloud deployment, integration test, alarm drill, cost and teardown are not yet executed; GitHub public repo and portfolio not published.
