@@ -15,7 +15,10 @@ list() {
   case "$cloud" in
     aws)
       # Regional resources, plus global ones (IAM, CloudFront…) indexed in us-east-1.
-      for region in "$where" us-east-1; do
+      # For the hardened retail lab, check both source/replica regions.
+      other=us-east-1
+      if [ "$where" = "us-east-1" ]; then other=us-east-2; fi
+      for region in "$where" "$other"; do
         aws resourcegroupstaggingapi get-resources --region "$region" \
           --tag-filters "Key=lab,Values=$slug" \
           --query 'ResourceTagMappingList[].ResourceARN' --output text

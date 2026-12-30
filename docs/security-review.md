@@ -1,18 +1,14 @@
-# Security review — local, no AWS deployment
+# Current hardening review — local evidence only
 
-Customer-managed S3 KMS and lifecycle findings resolved. Current Checkov findings still block full CI. Do not silently suppress them.
+Production-style scope approved. The original ten Checkov controls have now either been implemented or replaced by their technically correct service control. The following 16 current gated findings remain; none accepted. They are limited to four design dispositions, not broad scanner disabling.
 
-| Check | Current design and review decision needed |
-|---|---|
-| CKV_AWS_119 | DynamoDB server-side encryption is enabled with service-owned key; consider lab CMK and exact grant scope. |
-| CKV_AWS_158 | CloudWatch Logs encrypted at rest by the service, but not customer-managed; decide whether to associate a KMS key with the exact log-group context. |
-| CKV_AWS_173 | Lambda stores only bucket/table identifiers, no secrets; default Lambda encryption applies. Consider CMK for environment or document this constraint. |
-| CKV_AWS_18 | S3 server access logging not configured. Add separate logging target with lifecycle and separate access controls if desired. Worker logs are not a substitute for S3 access logs. |
-| CKV_AWS_50 | X-Ray disabled; cloud logs and metrics present, no distributed tracing. Add if desired. |
-| CKV_AWS_272 | Artifact reproducible, source-to-package verified, but no AWS Signer/code signing policy. Add if desired. |
-| CKV_AWS_338 | Seven-day log retention for short-lived synthetic lab; one-year retention not aligned with lab teardown. |
-| CKV_AWS_117 | User-approved serverless design has no private VPC resources, no VPC/NAT; preserve scope or deliberately redesign. |
-| CKV_AWS_116 | SQS event-source DLQ, not Lambda asynchronous invocation DLQ, implements this retry path. |
-| CKV_AWS_144 | Single-region sandbox design; cross-region replication is not a current requirement. |
+| Finding(s) | Exact scope | Recommended disposition |
+|---|---|---|
+| CKV_AWS_116 (1) | aws_lambda_function.worker | SQS uses source queue redrive, not Lambda asynchronous DLQ. AWS explicitly says use SQS DLQ for this source. |
+| CKV_AWS_144 (4) | aws_s3_bucket.audit_primary, audit_replica (infra/aws/audit.tf); artifact, audit (signing/main.tf) | Primary workload data replicates to us-east-1 with regional KMS. Terminal regional audit archives and reproducible signing artifacts intentionally do not replicate in this lab. This does not guarantee audit continuity in a regional outage; decide separately for production compliance. |
+| CKV_AWS_145 and AWS-0132 (6) | Three terminal logging targets (audit_primary, audit_replica, signing audit) and their encryption settings | AWS server access logging requires SSE-S3 for the destination. All are encrypted, private, versioned, TLS-only, precise delivery grants; do not set SSE-KMS and break log delivery. |
+| CKV2_AWS_62 (5) | primary and replica audit buckets, replica data bucket, signing artifact and signing audit bucket | Only primary ingestion has event notification because it triggers the worker. Terminal audit/archive artifacts do not initiate processing. Enabling replica notifications without a consumer would not demonstrate DR and would risk duplicates. |
 
-No risks accepted yet. Recommend resolve encryption and access logging where within budget, explicitly approve scoped design exceptions for irrelevant controls, verify source queue failure handling in sandbox. Treat code signing, tracing, multi-region and separate key isolation as design choices; do not claim production equivalence.
+Sources: https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html and https://docs.aws.amazon.com/AmazonS3/latest/userguide/troubleshooting-server-access-logging.html.
+
+Do not suppress globally or weaken existing controls. If approved, add exactly resource-scoped design entries citing this ADR and a review date; keep every other finding failing. No deployments yet. Signing and workload roots still need actual IAM and cost review, live signed artifact and integration evidence.

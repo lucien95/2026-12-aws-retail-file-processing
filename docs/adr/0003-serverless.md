@@ -14,3 +14,5 @@ Execution/time and file-size limits, managed-service quotas, and cold starts; a 
 
 ## Consequences
 No idle worker or NAT, service-level monitoring remains necessary. No claim of tested scale until load evidence exists.
+
+Superseded for network scope by ADR 0005: Lambda remains serverless but now uses two private subnets with gateway endpoints. No NAT or persistent worker.

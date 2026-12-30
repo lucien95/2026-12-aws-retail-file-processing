@@ -1,9 +1,40 @@
 # Runs with a mock provider: no credentials, no API calls.
-mock_provider "aws" {}
+mock_provider "aws" {
+  mock_data "aws_availability_zones" {
+    defaults = { names = ["us-east-2a", "us-east-2b"] }
+  }
+  mock_resource "aws_kms_key" {
+    defaults = { arn = "arn:aws:kms:us-east-2:111111111111:key/22222222-2222-4222-8222-222222222222" }
+  }
+  mock_resource "aws_iam_role" {
+    defaults = { arn = "arn:aws:iam::111111111111:role/lab/mock-role" }
+  }
+  mock_resource "aws_vpc_endpoint" {
+    defaults = { prefix_list_id = "pl-12345678" }
+  }
+  mock_resource "aws_lambda_code_signing_config" {
+    defaults = { arn = "arn:aws:lambda:us-east-2:111111111111:code-signing-config:csc-123456789" }
+  }
+}
+mock_provider "aws" {
+  alias = "replica"
+  mock_resource "aws_kms_key" {
+    defaults = { arn = "arn:aws:kms:us-east-1:111111111111:key/33333333-3333-4333-8333-333333333333" }
+  }
+  mock_resource "aws_s3_bucket" {
+    defaults = { arn = "arn:aws:s3:::mock-replica-bucket", id = "mock-replica-bucket" }
+  }
+}
 
 variables {
   aws_account_id = "111111111111"
-  aws_region     = "eu-west-1"
+  aws_region     = "us-east-2"
+  signed_release = {
+    bucket              = "lab-retail-artifact-111111111111-us-east-2"
+    key                 = "signed/handler.zip"
+    version             = "fictional-version"
+    signing_profile_arn = "arn:aws:signer:us-east-2:111111111111:/signing-profiles/mock/fictional"
+  }
 }
 
 run "every_resource_is_tagged_lab_owner_ttl" {

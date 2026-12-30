@@ -5,17 +5,17 @@ summary: Event-driven processing of store CSV exports with retry isolation and v
 category: Serverless & events
 cloud: AWS
 projectType: Real-World Problem
-tier: compact
+tier: full
 kind: lab
 lifecycle: planned
 # executedAt: pending
 # tornDownAt: pending
 # labCostUsd: pending
-services: [Amazon S3, Amazon SQS, AWS Lambda, Amazon DynamoDB, Amazon CloudWatch, AWS IAM, AWS KMS]
+services: [Amazon S3, Amazon SQS, AWS Lambda, Amazon DynamoDB, Amazon CloudWatch, AWS IAM, AWS KMS, Amazon VPC, AWS X-Ray, AWS Signer]
 problems: [duplicate file events, delayed retail processing, failed message isolation]
 stack: [AWS, Terraform, Python, GitHub Actions]
 skills: [cloud, sre, devops, python, design]
-githubUrl: https://github.com/lucien95/aws-retail-file-processing
+githubUrl: https://github.com/lucien95/2026-12-aws-retail-file-processing
 # mediumUrl: pending
 # lucidUrl: pending
 # demo: pending
@@ -46,13 +46,19 @@ decisions:
     options: [EC2 worker, Lambda]
     decision: Use bounded Lambda processing without a VPC or NAT.
     tradeoffs: [Service quotas and execution limits]
-    consequences: No idle worker; queue and Lambda metrics guide scaling.
+    consequences: No idle worker; ADR 0005 supersedes the network scope with isolated private subnets.
   - title: Customer-managed KMS encryption
     context: The S3 input requires an explicitly managed encryption key.
     options: [SSE-S3, Customer-managed SSE-KMS]
     decision: Use a rotating customer key with Bucket Keys and scoped Lambda decrypt access.
     tradeoffs: [Key and request charges, Seven-day minimum deletion waiting period]
     consequences: Stronger key access control; verify encryption and cleanup after approved deployment.
+  - title: Production-style defense-in-depth
+    context: The expanded scope requires network isolation, observable audit activity and trusted code.
+    options: [Compact reference lab, Hardened reference lab]
+    decision: Use private multi-AZ gateway endpoints, encrypted logs and data, signed artifacts and cross-region input-object replication.
+    tradeoffs: [Higher service cost and complexity, Signing stage before workload deployment]
+    consequences: Explicit security controls but no claim of regional application failover.
 results:
   - label: Live end-to-end processing and duplicate protection
     status: not-yet-measured

@@ -179,12 +179,14 @@ resource "aws_dynamodb_table" "results" {
     enabled = true
   }
   server_side_encryption {
-    enabled = true
+    enabled     = true
+    kms_key_arn = aws_kms_key.workload.arn
   }
 }
 resource "aws_cloudwatch_log_group" "worker" {
   name              = "/aws/lambda/${local.worker_name}"
-  retention_in_days = 7
+  retention_in_days = 365
+  kms_key_id        = aws_kms_key.logs.arn
 }
 resource "aws_iam_role" "worker" {
   name                 = local.worker_name
@@ -216,17 +218,37 @@ resource "aws_iam_role_policy" "worker" {
       },
       { Effect = "Allow", Action = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"], Resource = aws_sqs_queue.input.arn },
       { Effect = "Allow", Action = ["dynamodb:PutItem"], Resource = aws_dynamodb_table.results.arn },
-      { Effect = "Allow", Action = ["logs:CreateLogStream", "logs:PutLogEvents"], Resource = "${aws_cloudwatch_log_group.worker.arn}:*" }
+      { Effect = "Allow", Action = ["logs:CreateLogStream", "logs:PutLogEvents"], Resource = "${aws_cloudwatch_log_group.worker.arn}:*" },
+      { Effect = "Allow", Action = ["kms:Encrypt", "kms:Decrypt", "kms:ReEncrypt*", "kms:GenerateDataKey*", "kms:DescribeKey"], Resource = aws_kms_key.logs.arn, Condition = { StringEquals = { "kms:ViaService" = "logs.${var.aws_region}.amazonaws.com" } } },
+      { Effect = "Allow", Action = ["xray:PutTraceSegments", "xray:PutTelemetryRecords"], Resource = "*" },
+      { Effect = "Allow", Action = ["ec2:CreateNetworkInterface", "ec2:DescribeNetworkInterfaces", "ec2:DescribeSubnets", "ec2:DeleteNetworkInterface", "ec2:AssignPrivateIpAddresses", "ec2:UnassignPrivateIpAddresses"], Resource = "*" },
+      {
+        Sid       = "DenyWorkerCodeENIManagement"
+        Effect    = "Deny"
+        Action    = ["ec2:CreateNetworkInterface", "ec2:DescribeNetworkInterfaces", "ec2:DescribeSubnets", "ec2:DeleteNetworkInterface", "ec2:AssignPrivateIpAddresses", "ec2:UnassignPrivateIpAddresses"]
+        Resource  = "*"
+        Condition = { ArnEquals = { "lambda:SourceFunctionArn" = local.worker_arn } }
+      }
     ]
   })
 }
 resource "aws_lambda_function" "worker" {
-  function_name                  = local.worker_name
-  role                           = aws_iam_role.worker.arn
-  handler                        = "handler.lambda_handler"
-  runtime                        = "python3.13"
-  filename                       = "${path.module}/../../app/lambda.zip"
-  source_code_hash               = filebase64sha256("${path.module}/../../app/lambda.zip")
+  function_name           = local.worker_name
+  role                    = aws_iam_role.worker.arn
+  handler                 = "handler.lambda_handler"
+  runtime                 = "python3.13"
+  s3_bucket               = var.signed_release.bucket
+  s3_key                  = var.signed_release.key
+  s3_object_version       = var.signed_release.version
+  code_signing_config_arn = aws_lambda_code_signing_config.worker.arn
+  kms_key_arn             = aws_kms_key.workload.arn
+  tracing_config {
+    mode = "Active"
+  }
+  vpc_config {
+    subnet_ids         = aws_subnet.private[*].id
+    security_group_ids = [aws_security_group.worker.id]
+  }
   timeout                        = 25
   memory_size                    = 128
   reserved_concurrent_executions = 5

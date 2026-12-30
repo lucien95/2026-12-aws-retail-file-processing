@@ -4,7 +4,7 @@
   "cloud": "AWS",
   "category": "Serverless & events",
   "projectType": "Real-World Problem",
-  "tier": "compact",
+  "tier": "full",
   "owner": "lucien",
   "createdAt": "2026-12-29",
   "ttl": "2027-01-12",

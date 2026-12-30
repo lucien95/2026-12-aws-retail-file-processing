@@ -1,0 +1,8 @@
+{
+  "signed_release": {
+    "bucket": "<signed-artifact bucket>",
+    "key": "<signed artifact object key>",
+    "version": "<immutable version id>",
+    "signing_profile_arn": "arn:aws:signer:<region>:<account>:signing-profiles/<name>/<version>"
+  }
+}

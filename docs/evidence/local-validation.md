@@ -16,3 +16,8 @@ This is local-only evidence, not an AWS deployment.
 ## Follow-up: customer-managed S3 KMS encryption — 2026-12-29 Eastern
 
 Lucien approved a customer-managed key. Local changes: rotating lab S3 KMS key, SSE-KMS and bucket key, scoped worker Decrypt through S3 and bucket ARN, reject explicit incompatible encryption headers; incomplete multipart uploads abort after one day. Terraform fmt, validate, all 3 mocked tests and TFLint pass. The original Trivy AWS-0132 is resolved; S3 lifecycle Checkov CKV2_AWS_61 also resolved. Checkov's current full scan flags 10 other controls, listed in docs/security-review.md. No exceptions were added. Full CI remains blocked; no deployment, live verification or external changes.
+
+## Full production-style scope — follow-up
+Local Terraform validation and mocked tests succeeded for VPC, endpoints, KMS, logs, tracing, regional replication, artifact signing constraint and retention. Separate signing root validated with backend disabled. Full scanner gate has 16 unresolved exact-resource design findings (see docs/security-review.md), not a green CI. No cloud call or actual signed artifact.
+
+Region flexibility: with fictional mock values we verified the Virginia primary uses Ohio replica and the pinned Virginia AZ IDs. Both primary choices require matching bootstrap guardrails before any live use.

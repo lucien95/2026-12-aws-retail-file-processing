@@ -1,15 +1,23 @@
 flowchart LR
-  U["Retail store / synthetic CSV"] -->|Upload incoming/*.csv| S["Private versioned S3 bucket"]
-  subgraph A["AWS sandbox account · one region"]
-    K["AWS KMS · dedicated rotating key"] -.->|SSE-KMS / bucket key| S
-    S -->|ObjectCreated event| Q["SQS standard queue"]
-    Q -->|Poll, batch, retry| L["Lambda · CSV validation & aggregation"]
-    L -->|Get exact version| S
-    L -->|Conditional PutItem| D["DynamoDB · one result per version"]
-    Q -->|5 failed receives| DL["Dead-letter queue"]
-    L --> CW["CloudWatch logs"]
-    DL -->|Visible messages| AL["CloudWatch alarms"]
-    Q -->|Oldest age| AL
-    R["Scoped Lambda IAM role"] -.-> L
+  U["Retail stores · synthetic CSV"] -->|TLS upload| S["Private versioned S3 · KMS"]
+  subgraph OH["AWS sandbox · selected US East primary"]
+    S -->|S3 event| Q["SQS input · retries"]
+    Q -->|Managed polling| L["Lambda worker · signed ZIP"]
+    subgraph V["VPC · 2 private AZs · no NAT"]
+      L -->|S3 gateway endpoint| S
+      L -->|DynamoDB gateway endpoint| D["DynamoDB · CMK · conditional result"]
+    end
+    Q -->|Failed receives| DL["SQS DLQ"]
+    L --> CW["Encrypted CloudWatch logs · X-Ray"]
+    V --> F["VPC flow logs"]
+    DL --> AL["CloudWatch alarms"]
+    Q --> AL
+    S --> AU["Regional S3 access log bucket · SSE-S3"]
+    G["GitHub OIDC and approved signed artifact"] -.-> L
+    K["Dedicated workload and log KMS keys"] -.-> D
+    K -.-> CW
   end
-  G["GitHub Actions OIDC · approved deployment"] -.-> A
+  subgraph VA["Other US East region · object replica only"]
+    R["Private versioned replica · regional KMS"] --> RA["Regional access log bucket"]
+  end
+  S -->|Encrypted cross-region replication| R
