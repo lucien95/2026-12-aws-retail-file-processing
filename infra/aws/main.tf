@@ -4,7 +4,7 @@
 # (tools/verify_teardown.sh checks the same tag after destroy).
 resource "aws_resourcegroups_group" "lab" {
   name        = "lab-${local.lab.slug}"
-  description = "Everything tagged lab=${local.lab.slug}"
+  description = "Resources tagged for lab ${local.lab.slug}"
 
   resource_query {
     query = jsonencode({

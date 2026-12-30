@@ -56,6 +56,12 @@ run "every_resource_is_tagged_lab_owner_ttl" {
     condition     = jsondecode(aws_resourcegroups_group.lab.resource_query[0].query).TagFilters[0].Values[0] == output.common_tags.lab
     error_message = "The resource group must select this lab's tag."
   }
+
+  assert {
+    condition     = can(regex("^[a-zA-Z0-9_. -]*$", aws_resourcegroups_group.lab.description))
+    error_message = "Resource Groups description must contain only AWS-supported characters."
+  }
+
 }
 
 run "a_non_sandbox_account_id_is_rejected" {
