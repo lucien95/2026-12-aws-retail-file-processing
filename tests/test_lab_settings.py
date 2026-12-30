@@ -11,6 +11,7 @@ from tools.lab_settings import ALL_KEYS, backend_hcl, from_env, is_placeholder, 
 ROOT = Path(__file__).resolve().parent.parent
 REAL = {
     "aws_account_id": "123456789012", "aws_region": "eu-west-2", "aws_state_bucket": "cwl-tfstate",
+    "aws_state_kms_key_arn": "arn:aws:kms:eu-west-2:123456789012:key/11111111-2222-3333-4444-555555555555",
     "aws_plan_role_arn": "arn:aws:iam::123456789012:role/lab-plan",
     "aws_apply_role_arn": "arn:aws:iam::123456789012:role/lab-apply",
     "aws_destroy_role_arn": "arn:aws:iam::123456789012:role/lab-destroy",
@@ -48,11 +49,13 @@ class Settings(unittest.TestCase):
     def test_env_uses_lab_prefixed_variables(self):
         env = {f"LAB_{k.upper()}": v for k, v in REAL.items()}
         self.assertEqual(from_env(env), REAL)
-        self.assertEqual(len(ALL_KEYS), 13)
+        self.assertEqual(len(ALL_KEYS), 14)
 
     def test_backend_per_lab_key(self):
         self.assertIn('key          = "labs/x/aws/terraform.tfstate"', backend_hcl(REAL, "aws", "x"))
         self.assertIn("use_lockfile = true", backend_hcl(REAL, "aws", "x"))
+        self.assertIn("kms_key_id", backend_hcl(REAL, "aws", "x"))
+        self.assertIn('allowed_account_ids = ["123456789012"]', backend_hcl(REAL, "aws", "x"))
         self.assertIn('prefix = "labs/x/gcp"', backend_hcl(REAL, "gcp", "x"))
         with self.assertRaises(SystemExit):
             backend_hcl({}, "aws", "x")

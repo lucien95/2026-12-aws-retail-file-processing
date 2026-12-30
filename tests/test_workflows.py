@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = sorted((ROOT / ".github/workflows").glob("*.yml"))
 FORBIDDEN = re.compile(
     r"aws-access-key-id|aws-secret-access-key|AWS_SECRET_ACCESS_KEY|AWS_ACCESS_KEY_ID|credentials_json|"
-    r"GOOGLE_CREDENTIALS|GOOGLE_APPLICATION_CREDENTIALS|secrets\.",
+    r"GOOGLE_CREDENTIALS|GOOGLE_APPLICATION_CREDENTIALS|secrets\.(?!LAB_(?:AWS_(?:ACCOUNT_ID|REGION|STATE_BUCKET|STATE_KMS_KEY_ARN|PLAN_ROLE_ARN|APPLY_ROLE_ARN|DESTROY_ROLE_ARN|SIGNED_RELEASE)|GCP_(?:PROJECT_ID|REGION|STATE_BUCKET|WIF_PROVIDER|PLAN_SA|APPLY_SA|DESTROY_SA))\b)",
 )
 
 
@@ -99,7 +99,11 @@ class Workflows(unittest.TestCase):
         self.assertIn("> /dev/null 2> plan.err", plan)  # plan text never reaches the log
         self.assertIn("plan_integrity.py summary", plan)
         self.assertIn("plans/${{ needs.detect.outputs.slug }}/${{ github.run_id }}.tfplan", plan)
-        self.assertNotRegex(plan, r"upload-artifact|cat plan\.txt|tail -c")
+        self.assertNotRegex(plan, r"upload-artifact|cat plan\.txt|cat plan\.err|tail -c")
+        self.assertIn("secrets.LAB_AWS_SIGNED_RELEASE", plan)
+        self.assertIn("mask-aws-account-id: true", plan)
+        self.assertIn("--sse-kms-key-id", plan)
+        self.assertNotIn("vars.LAB_AWS_ACCOUNT_ID", plan)
         for p in WORKFLOWS:
             self.assertNotIn("upload-artifact@", p.read_text(), p.name)
 
@@ -130,9 +134,9 @@ class Workflows(unittest.TestCase):
 
     def test_oidc_subject_template_is_repo_context_ref(self):
         script = (ROOT / "tools/oidc_subject.sh").read_text()
-        self.assertIn('{"use_default":false,"include_claim_keys":["repo","context","ref"]}', script)
+        self.assertIn('{"use_default":false,"use_immutable_subject":true,"include_claim_keys":["repo","context","ref"]}', script)
         self.assertIn('.include_claim_keys == ["repo","context","ref"]', script)
-        self.assertIn("use_immutable_subject // false) == false", script)
+        self.assertIn("use_immutable_subject == true", script)
 
     def test_sandbox_ttl_is_used_only_by_the_scheduled_destroy(self):
         for p in WORKFLOWS:

@@ -7,7 +7,7 @@ Status: **NOT YET EXECUTED**
 Replace `<repo>` with the lab repository name. `120702469` is the GitHub user id of `lucien95`.
 
 ```sh
-# Repository variables from LAB-SETTINGS.md (identifiers, not secrets)
+# Masked repository settings from the private registration (identifiers, not static credentials)
 python3 tools/lab_settings.py gh-vars --repo lucien95/<repo>
 
 # OIDC subject: include the branch, so lab-bootstrap's AWS roles can require main even for
@@ -42,7 +42,7 @@ gh api -X PUT repos/lucien95/<repo>/actions/permissions/workflow \
     a lifecycle rule deletes it after 1 day.
   - **What the PR sees:** one comment per cloud with **only** the action counts, the resource addresses
     and the plan's SHA-256. No attribute values, account/project IDs or plan text appear in comments,
-    logs or artifacts, because the repository is public. Only errors are printed when a plan fails.
+    logs or artifacts, because the repository is public. Raw errors are not printed; reproduce privately.
   - **To read the values:** download the object with the plan identity's access, or plan locally against
     the sandbox with read-only credentials.
 - **Apply:** merge the PR (it must be up to date with main), then approve the `sandbox` deployment in the
@@ -53,8 +53,7 @@ gh api -X PUT repos/lucien95/<repo>/actions/permissions/workflow \
   - **If the hash doesn't match, apply fails.** If it matches, it applies that file and nothing else.
   - **If apply fails:** a stale plan (state changed since), a plan older than 1 day, or a PR that wasn't up
     to date: open a new PR to re-plan. Infra changes pushed directly to main never apply.
-  - **Outputs:** apply prints resource IDs and non-sensitive outputs to the public log, so mark anything
-    private `sensitive = true`.
+  - **Outputs:** apply logs are suppressed; only status is public. No real account, resource, or artifact identifiers are committed.
 - **Extend:** change `ttl` in `lab.json` in a PR, at most 14 days after `createdAt`
   (tools/lab_meta.py and the Terraform precondition both reject more). Longer means a new lab.
 - **Destroy now:** use the two-stage preview/approved destroy/verify steps below.
@@ -84,3 +83,5 @@ Cost discipline approved: build, deploy only after explicit approved plan, prove
 3. Review the resource set and approve this separately. Dispatch mode destroy with exact lab slug and reviewed fingerprint, then approve protected environment. The runner refreshes both states, rejects all non-delete actions, wrong account, foreign objects and changed deletion inventory, verifies saved plan file hashes, then applies its reviewed deletion scope workload first, signing second. A changed fingerprint forces a fresh preview. Never run a blanket account-wide destroy.
 4. Verify both states are empty and query tags in both Virginia and Ohio. If active/unknown resources remain, fail and investigate; if only keys pending deletion or canceled Signer records remain, record pending final verification without falsely claiming zero resources. Use mode verify to recheck later. KMS keys scheduled for deletion have a waiting period; record scheduled states and final observed absence.
 5. No automatic public PR after teardown. Atlas prepares documentation and case-study changes; Lucien approves publishing. Keep the hourly TTL warning as backstop; auto-delete TTL is disabled in this full lab until BOTH stage cleanup roles and explicit fallback approval are validated. Do not leave a workload running while waiting for this. The account-level bootstrap is separate.
+
+**Immutable OIDC and public-log gate:** New GitHub repositories use immutable owner/repository IDs. Register exactly one active repo via the private bootstrap registration helper and approve its reviewed trust plan. Keep cloud workflows disabled while reviewing repository settings. Use masked Actions secrets (not static AWS keys) for identifiers, including the state CMK ARN and privately reviewed signed release manifest. Never commit real AWS manifests or state.

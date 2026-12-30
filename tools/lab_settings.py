@@ -1,13 +1,13 @@
 """Read the sandbox settings that lab-bootstrap publishes (docs/lab-settings.md is the contract).
 
 Source, in order: --settings PATH, $LAB_SETTINGS, ~/projects/labs/lab-bootstrap/docs/LAB-SETTINGS.md.
-In CI the same values arrive as LAB_* repository variables (`--env`). Missing values and
+In CI the same values arrive as LAB_* masked repository settings (`--env`). Missing values and
 placeholders (<...>, TODO, PLACEHOLDER, all-zero IDs) count as pending: nothing may touch a
 cloud until every value a step needs is real.
 
   check   [--clouds aws,gcp] [--roles plan,apply,destroy]   exit 0 ready, 3 pending
   backend aws|gcp                                           print backend.hcl for that cloud
-  gh-vars [--repo OWNER/REPO]                               print `gh variable set` commands
+  gh-vars [--repo OWNER/REPO]                               print names of masked repository settings (never values)
   detect  --roles plan[,apply|,destroy]                     CI: write ready/clouds/slug outputs
 """
 
@@ -25,7 +25,7 @@ DEFAULT_PATH = "~/projects/labs/lab-bootstrap/docs/LAB-SETTINGS.md"
 PENDING_MESSAGE = "Cloud setup pending — plan/apply after lab-bootstrap is applied."
 
 BASE = {
-    "aws": ("aws_account_id", "aws_region", "aws_state_bucket"),
+    "aws": ("aws_account_id", "aws_region", "aws_state_bucket", "aws_state_kms_key_arn"),
     "gcp": ("gcp_project_id", "gcp_region", "gcp_state_bucket", "gcp_wif_provider"),
 }
 ROLES = {
@@ -96,6 +96,8 @@ def backend_hcl(settings: dict[str, str], cloud: str, slug: str) -> str:
             f'bucket       = "{settings["aws_state_bucket"]}"\n'
             f'key          = "labs/{slug}/aws/terraform.tfstate"\n'
             f'region       = "{settings["aws_region"]}"\n'
+            f'kms_key_id   = "{settings["aws_state_kms_key_arn"]}"\n'
+            f'allowed_account_ids = ["{settings["aws_account_id"]}"]\n'
             "encrypt      = true\n"
             "use_lockfile = true\n"
         )
@@ -125,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
     meta = lab()
 
-    if a.cmd == "detect":  # CI only: values come from LAB_* repository variables
+    if a.cmd == "detect":  # CI only: values come from LAB_* masked repository settings
         clouds = lab_clouds(meta)
         missing = pending(from_env(), clouds, a.roles.split(","))
         ready = bool(clouds) and not missing
@@ -133,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"clouds={json.dumps(clouds)}")
         print(f"slug={meta['slug']}")
         if not ready:
-            note = f"{PENDING_MESSAGE}\n\nMissing repository variables: " + ", ".join(
+            note = f"{PENDING_MESSAGE}\n\nMissing masked repository settings: " + ", ".join(
                 f"LAB_{k.upper()}" for k in missing
             )
             summary = os.environ.get("GITHUB_STEP_SUMMARY")
@@ -159,7 +161,7 @@ def main(argv: list[str] | None = None) -> int:
         for k in ALL_KEYS:
             v = settings.get(k)
             if v and not is_placeholder(v):
-                print(f"gh variable set LAB_{k.upper()} --repo {a.repo} --body '{v}'")
+                print(f"gh secret set LAB_{k.upper()} --repo {a.repo} # supply privately via stdin")
             else:
                 print(f"# LAB_{k.upper()}: pending in LAB-SETTINGS.md")
         return 0
