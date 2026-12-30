@@ -11,7 +11,7 @@ lifecycle: planned
 # executedAt: pending
 # tornDownAt: pending
 # labCostUsd: pending
-services: [Amazon S3, Amazon SQS, AWS Lambda, Amazon DynamoDB, Amazon CloudWatch, AWS IAM]
+services: [Amazon S3, Amazon SQS, AWS Lambda, Amazon DynamoDB, Amazon CloudWatch, AWS IAM, AWS KMS]
 problems: [duplicate file events, delayed retail processing, failed message isolation]
 stack: [AWS, Terraform, Python, GitHub Actions]
 skills: [cloud, sre, devops, python, design]
@@ -47,6 +47,12 @@ decisions:
     decision: Use bounded Lambda processing without a VPC or NAT.
     tradeoffs: [Service quotas and execution limits]
     consequences: No idle worker; queue and Lambda metrics guide scaling.
+  - title: Customer-managed KMS encryption
+    context: The S3 input requires an explicitly managed encryption key.
+    options: [SSE-S3, Customer-managed SSE-KMS]
+    decision: Use a rotating customer key with Bucket Keys and scoped Lambda decrypt access.
+    tradeoffs: [Key and request charges, Seven-day minimum deletion waiting period]
+    consequences: Stronger key access control; verify encryption and cleanup after approved deployment.
 results:
   - label: Live end-to-end processing and duplicate protection
     status: not-yet-measured

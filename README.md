@@ -2,7 +2,7 @@
 
 **lab · reference implementation · NOT YET EXECUTED in AWS.** Local code and tests only. Planned case study: https://www.cloudwithlucien.com/work/aws-retail-file-processing (not live).
 
-Retail stores submit synthetic CSV files. Versioned S3 feeds standard SQS; Lambda validates and aggregates a file; DynamoDB stores one atomic result per object version. CloudWatch logs and queue alarms aid investigation. Invalid events retry and eventually reach a DLQ.
+Retail stores submit synthetic CSV files. Private, versioned S3 with a dedicated rotating KMS key feeds standard SQS; Lambda validates and aggregates a file; DynamoDB stores one atomic result per object version. CloudWatch logs and queue alarms aid investigation. Invalid events retry and eventually reach a DLQ.
 
 ![Local architecture draft](diagrams/architecture.svg)
 
@@ -16,4 +16,4 @@ Retail stores submit synthetic CSV files. Versioned S3 feeds standard SQS; Lambd
 Cloud setup pending — plan/apply after lab-bootstrap is applied. Never apply or destroy locally; use the approved GitHub Actions workflows after configuring the sandbox and obtaining Lucien's authorization. No claims of live results, costs or teardown until measured. Lucidchart export pending.
 
 ## Local validation status
-82 Python tests, 3 mocked Terraform tests, format, validate, lint and workflow checks passed. Security gate has one unresolved encryption finding; see [local verification evidence](docs/evidence/local-validation.md). Full CI is not green yet.
+82 Python tests, 3 mocked Terraform tests, format, validate, lint and workflow checks passed. The original Trivy S3 encryption finding has been resolved through the approved customer-managed KMS key. The current complete Checkov scan still blocks CI on ten other controls; see [local verification evidence](docs/evidence/local-validation.md) and [security review](docs/security-review.md). No security exceptions have been added.

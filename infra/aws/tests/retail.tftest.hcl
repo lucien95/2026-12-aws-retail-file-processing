@@ -1,6 +1,10 @@
 mock_provider "aws" {}
 
 override_resource {
+  target = aws_kms_key.input
+  values = { arn = "arn:aws:kms:us-east-1:111111111111:key/11111111-1111-4111-8111-111111111111" }
+}
+override_resource {
   target = aws_iam_role.worker
   values = { arn = "arn:aws:iam::111111111111:role/lab/retail-worker" }
 }
@@ -63,6 +67,26 @@ run "retail_guardrails" {
   assert {
     condition     = aws_iam_role.worker.path == "/lab/" && endswith(aws_iam_role.worker.permissions_boundary, ":policy/lab-bootstrap/lab-boundary")
     error_message = "Use the existing sandbox role boundary."
+  }
+  assert {
+    condition     = aws_kms_key.input.enable_key_rotation && aws_kms_key.input.deletion_window_in_days == 7
+    error_message = "The dedicated customer key must rotate and have a documented deletion window."
+  }
+  assert {
+    condition = (
+      one(aws_s3_bucket_server_side_encryption_configuration.input.rule).bucket_key_enabled &&
+      one(one(aws_s3_bucket_server_side_encryption_configuration.input.rule).apply_server_side_encryption_by_default).sse_algorithm == "aws:kms" &&
+      one(one(aws_s3_bucket_server_side_encryption_configuration.input.rule).apply_server_side_encryption_by_default).kms_master_key_id == aws_kms_key.input.arn
+    )
+    error_message = "Use the dedicated customer-managed key and an S3 Bucket Key."
+  }
+  assert {
+    condition = length([for s in jsondecode(aws_iam_role_policy.worker.policy).Statement : s if try(s.Sid, "") == "DecryptInputThroughS3Only" &&
+      tostring(s.Resource) == aws_kms_key.input.arn &&
+      try(s.Condition.StringEquals["kms:ViaService"], "") == "s3.us-east-1.amazonaws.com" &&
+      try(s.Condition.StringEquals["kms:EncryptionContext:aws:s3:arn"], "") == aws_s3_bucket.input.arn
+    ]) == 1
+    error_message = "Only decrypt via S3 for this bucket with the dedicated key."
   }
   assert {
     condition     = aws_dynamodb_table.results.hash_key == "object_version_id"

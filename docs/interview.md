@@ -9,7 +9,7 @@ Two-minute pitch: A retailer gets daily CSV exports. Instead of synchronous inge
 3. How are duplicates prevented? A conditional DynamoDB write keyed by the version identity allows one result.
 4. What happens if one message fails? ReportBatchItemFailures returns only that SQS message for retry.
 5. Why no VPC? The worker uses managed service APIs and doesn't require private network resources.
-6. How do you authenticate? Workflow OIDC uses bootstrap roles, and the Lambda role grants only exact operations and resources.
+6. How do you authenticate? Workflow OIDC uses bootstrap roles; the Lambda role decrypts only the dedicated key through S3 with the input bucket context, and reads only incoming object versions.
 7. What alerts? DLQ count and queue oldest age; alarms are dashboard-visible, no pager not yet configured.
 8. How do you test a failure? A corrupt synthetic CSV should retry and reach the DLQ; record observable evidence.
 9. How is cost contained? Bounded input/concurrency, short retention, budget and approved teardown.

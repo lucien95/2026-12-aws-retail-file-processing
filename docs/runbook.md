@@ -69,3 +69,8 @@ NOT YET EXECUTED: how to check it works, where the dashboards are, and how to re
 
 ### Retail proof (planned)
 Upload app/sample-valid.csv to incoming/daily.csv after approval. Inspect DynamoDB for two rows, five units and revenue 37.00; record the exact version. Replay that event using the approved sandbox queue, verify the count remains one. Upload the invalid sample, observe DLQ and CloudWatch alarm. Capture evidence with timestamps. Upload corrected version. No cloud steps yet.
+
+### Encryption and teardown — planned
+The S3 input bucket defaults to the dedicated KMS key with S3 Bucket Keys. Use an approved uploader with scoped s3:PutObject and kms:GenerateDataKey (multipart also needs kms:Decrypt). Omitting encryption headers uses the default; if explicitly requesting SSE-KMS use the exact key ARN. Verify object encryption and version using an approved read-only check. Lambda decrypt is scoped to S3 and the input bucket encryption context. Terraform destroy schedules the customer key for deletion, with a minimum seven-day waiting period. Keep strict tag verification; it may fail while the key is PendingDeletion. Record the key state and deletion date with approved read-only access, separately verify other resources, and rerun teardown verification after permanent deletion. Never mark torn-down early.
+
+The input lifecycle rule aborts abandoned multipart uploads after one day, but preserves completed object versions until approved lab teardown. Before live use, verify the bootstrap destroy role can remove bucket notification/encryption/versioning/lifecycle controls as required by the provider; do not broaden permissions or bypass the deploy gate without review.

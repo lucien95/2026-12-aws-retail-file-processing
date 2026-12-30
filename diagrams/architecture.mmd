@@ -1,6 +1,7 @@
 flowchart LR
   U["Retail store / synthetic CSV"] -->|Upload incoming/*.csv| S["Private versioned S3 bucket"]
   subgraph A["AWS sandbox account · one region"]
+    K["AWS KMS · dedicated rotating key"] -.->|SSE-KMS / bucket key| S
     S -->|ObjectCreated event| Q["SQS standard queue"]
     Q -->|Poll, batch, retry| L["Lambda · CSV validation & aggregation"]
     L -->|Get exact version| S

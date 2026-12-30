@@ -12,3 +12,7 @@ This is local-only evidence, not an AWS deployment.
 - Actionlint: pass. Zizmor: no findings.
 - Full make ci is NOT passing because the encryption gate failed. No real AWS identity or backend was accessed.
 - Lucidchart import/export, cloud deployment, integration test, alarm drill, cost and teardown are not yet executed; GitHub public repo and portfolio not published.
+
+## Follow-up: customer-managed S3 KMS encryption — 2026-12-29 Eastern
+
+Lucien approved a customer-managed key. Local changes: rotating lab S3 KMS key, SSE-KMS and bucket key, scoped worker Decrypt through S3 and bucket ARN, reject explicit incompatible encryption headers; incomplete multipart uploads abort after one day. Terraform fmt, validate, all 3 mocked tests and TFLint pass. The original Trivy AWS-0132 is resolved; S3 lifecycle Checkov CKV2_AWS_61 also resolved. Checkov's current full scan flags 10 other controls, listed in docs/security-review.md. No exceptions were added. Full CI remains blocked; no deployment, live verification or external changes.
