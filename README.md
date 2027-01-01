@@ -47,6 +47,6 @@ For implementation details, start with [handler.py](app/handler.py), [Terraform]
 
 `python3 tools/package_lambda.py` builds the Lambda ZIP; `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -t . -v` runs local tests; `make ci` runs the pinned credential-free validation tools. Do not apply or destroy locally. AWS operations use reviewed GitHub Actions plans and the protected sandbox. The USD 5 monthly budget is an alert, not a cap.
 
-The protected teardown workflow previews and fingerprints the exact workload and signing resource inventories, then verifies both regions after separately approved destruction. Current status: deployed and tested; teardown and final cost verification pending. The reusable bootstrap is separate.
+The protected teardown workflow previews and fingerprints the exact workload and signing resource inventories, then verifies both regions after separately approved destruction. Current status: deployed and tested; teardown and final cost verification pending. The reusable bootstrap is separate. The machine-readable lab registry is retained unchanged for this documentation-only release because changes to it trigger infrastructure workflows; the observed evidence and website case-study lifecycle reflect the actual deployment.
 
 I welcome discussions about cloud engineering, reliability, infrastructure automation and secure delivery. [Cloud with Lucien](https://www.cloudwithlucien.com/) · [LinkedIn](https://www.linkedin.com/in/lucien-tanyi/)

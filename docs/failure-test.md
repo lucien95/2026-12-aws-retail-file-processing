@@ -11,3 +11,5 @@ Executed December 30, 2026 with synthetic CSVs and one replay, rechecked through
 The original invalid message remains isolated until approved cleanup; do not redrive it merely to produce more evidence. Runtime warnings include both intentional validation failures and the authorization incident. They are not a distinct incident count.
 
 See [timestamped sanitized evidence](evidence/live-validation.json), [full case study](case-study.md) and [operator runbook](runbook.md). These tests did not measure peak throughput, RPO/RTO, restore performance or unsigned-artifact rejection.
+
+**NOT YET EXECUTED:** representative load and backup/restore drills, negative unsigned-artifact rejection, and full regional application failover.

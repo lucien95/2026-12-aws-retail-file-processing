@@ -48,3 +48,5 @@ The best learning was a real KMS failure: the valid CSV could be read, but Dynam
 ## Evidence for the close
 
 Three results, each 2 rows / 5 units / USD 37, across four uploads; one replay suppressed; one invalid message isolated and alarm active; object replica verified. [Full case study](case-study.md) · [Live evidence](evidence/live-validation.json) · [PR #4 deployment recovery](https://github.com/lucien95/2026-12-aws-retail-file-processing/pull/4) · [PR #5 KMS recovery](https://github.com/lucien95/2026-12-aws-retail-file-processing/pull/5).
+
+**NOT YET EXECUTED:** production-scale load, application failover and recovery drills; distinguish these from the live integration results.

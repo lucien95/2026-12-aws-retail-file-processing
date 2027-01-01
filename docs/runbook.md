@@ -2,6 +2,19 @@
 
 Current status: **deployed and tested December 30, 2026; teardown pending**. This is a personal sandbox, not an employer workload. Read the [engineering case study](case-study.md), the [observed failure test](failure-test.md) and [sanitized live evidence](evidence/live-validation.json) before repeating a test.
 
+## Repository registration (future labs; not a step to repeat on this deployed lab)
+
+The reviewed reusable foundation registry requires an exact immutable repo identity, context and ref. New repo setup modifies external settings; obtain approval before carrying out the following commands. Set the immutable subject template, check it, then configure a protected main-only sandbox environment using the owner-reviewed environment JSON. Do not configure or rely on automatic TTL deletion.
+
+```sh
+bash tools/oidc_subject.sh set lucien95/<repo>
+bash tools/oidc_subject.sh check lucien95/<repo>
+# Example placeholder: supply approved reviewer and deployment branch policy JSON.
+gh api -X PUT repos/lucien95/<repo>/environments/sandbox --input approved-sandbox-environment.json
+```
+
+Verify the protected environment permits main only and requires the owner's approval; do not expand role trust or enable bypass. These are setup examples, never commands to run against an existing lab without specific approval.
+
 ## Deploy without bypassing the reviewers
 
 The reusable sandbox foundation and exact repository OIDC registration are separate from this workload. Confirm the identity/account and approved region, then validate the local changes. Do not copy a role subject or account identifier from another repo.
