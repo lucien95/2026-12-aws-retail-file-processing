@@ -6,7 +6,7 @@ A retail ingestion system must absorb unpredictable uploads, survive failed mess
 
 [![Click to open the approved Lucidchart architecture at full size](diagrams/architecture-lucid.png)](diagrams/architecture-lucid.png)
 
-**[Read the full engineering case study →](docs/case-study.md)** · [Interview walkthrough](docs/interview.md) · [Live evidence](docs/evidence/live-validation.json)
+**[Read the full engineering case study →](docs/case-study.md)** · [Interview walkthrough](docs/interview.md) · [Live evidence](docs/evidence/live-validation.json) · [Read on Medium](https://medium.com/@tanyilucien/the-valid-csv-that-failed-designing-and-hardening-a-reliable-aws-retail-pipeline-9a07bb19e3b7)
 
 ## What this project demonstrates
 
