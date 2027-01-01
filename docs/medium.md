@@ -1,3 +1,3 @@
-# Draft only: Reliable event-driven retail file processing on AWS
+# Medium companion
 
-NOT YET EXECUTED. Describe the business problem, queue and version-based idempotency decisions, demonstrated failure handling and evidence after deployment. Do not publish before Lucien approves.
+The publication-ready narrative expands the real DynamoDB KMS recovery and engineering trade-offs in the [full case study](case-study.md). The Medium URL will be added here once the article is published.

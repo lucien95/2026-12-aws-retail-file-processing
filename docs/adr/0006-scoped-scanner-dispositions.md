@@ -28,3 +28,5 @@ Regional audit archive loss is possible in a regional outage; no audit-archive D
 ## Consequences
 
 The gate records accepted findings, not zero scanner findings. The full suite must be rerun; no global suppression, no changes to Gitleaks, no cloud resources created or deployed. Live tests must prove the SQS failure path, encrypted storage, replication, alarms and approved cleanup before publication.
+
+The integration exercise subsequently verified failure isolation, encryption, replication and the DLQ alarm. See [case study](../case-study.md). Publication is now followed by separately approved teardown, with status explicitly pending until verified.

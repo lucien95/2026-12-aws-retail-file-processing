@@ -1,14 +1,14 @@
 ---
 title: Reliable AWS Retail File Processing Pipeline
 slug: aws-retail-file-processing
-summary: Event-driven processing of store CSV exports with retry isolation and version-based duplicate protection.
+summary: A tested AWS retail ingestion lab with version-based idempotency, private serverless processing, signed keyless CI/CD, and a real KMS failure investigated and recovered through CloudTrail.
 category: Serverless & events
 cloud: AWS
 projectType: Real-World Problem
 tier: full
 kind: lab
-lifecycle: planned
-# executedAt: pending
+lifecycle: executed
+executedAt: 2026-12-30
 # tornDownAt: pending
 # labCostUsd: pending
 services: [Amazon S3, Amazon SQS, AWS Lambda, Amazon DynamoDB, Amazon CloudWatch, AWS IAM, AWS KMS, Amazon VPC, AWS X-Ray, AWS Signer]
@@ -19,15 +19,18 @@ githubUrl: https://github.com/lucien95/2026-12-aws-retail-file-processing
 # mediumUrl: pending
 # lucidUrl: pending
 # demo: pending
-publishedAt: 2026-12-29
+publishedAt: 2027-01-01
 featured: false
-# note: Independent reference lab
+note: Independent reference implementation using synthetic retail data, not a client or employer deployment.
 problem: Retail stores submit daily synthetic CSV files that need reliable processing despite retries and duplicate notifications.
 constraints:
   - Sandbox only; no real customer data
   - Bounded concurrency and file size
   - Approvals for deployment and publishing
-# architecture: Pending Lucidchart export
+architecture:
+  image: ../diagrams/architecture-lucid.png
+  alt: "Delivery pipeline with GitHub OIDC, protected Terraform plan and signed Lambda artifact; S3 uploads notify SQS, a private two-AZ Lambda worker accesses S3 and DynamoDB through gateway endpoints, failed messages route to a DLQ, CloudWatch observes the workload and S3 replicates encrypted objects to Ohio."
+  caption: Approved native-AWS-icon Lucidchart diagram.
 decisions:
   - title: Buffer with SQS
     context: Upload bursts and failures require retry isolation.
@@ -44,9 +47,9 @@ decisions:
   - title: Serverless managed services
     context: Irregular small workloads do not require persistent workers.
     options: [EC2 worker, Lambda]
-    decision: Use bounded Lambda processing without a VPC or NAT.
+    decision: Use bounded Lambda processing within a private two-AZ VPC, with no NAT gateway.
     tradeoffs: [Service quotas and execution limits]
-    consequences: No idle worker; ADR 0005 supersedes the network scope with isolated private subnets.
+    consequences: No persistent worker; private gateway endpoints avoid the need for a NAT gateway.
   - title: Customer-managed KMS encryption
     context: The S3 input requires an explicitly managed encryption key.
     options: [SSE-S3, Customer-managed SSE-KMS]
@@ -60,14 +63,68 @@ decisions:
     tradeoffs: [Higher service cost and complexity, Signing stage before workload deployment]
     consequences: Explicit security controls but no claim of regional application failover.
 results:
-  - label: Live end-to-end processing and duplicate protection
+  - label: Valid object versions processed
+    status: measured
+    detail: Three distinct valid versions produced three results, each with 2 rows, 5 units and USD 37 revenue.
+  - label: Replay did not duplicate the result
+    status: measured
+    detail: The same object-version notification was replayed once; the result count remained unchanged.
+  - label: Invalid input isolated
+    status: measured
+    detail: Invalid CSV produced no result; the matching notification arrived in the dead-letter queue and triggered its CloudWatch alarm.
+  - label: Encrypted cross-region object replication
+    status: measured
+    detail: Replication from us-east-1 to us-east-2 confirmed; object replication only, not application failover.
+  - label: Signed workload deployed
+    status: measured
+    detail: Lambda code signing configured in Enforce mode; deployed signed ZIP verified.
+    evidence: https://github.com/lucien95/2026-12-aws-retail-file-processing/actions/runs/52839411967
+  - label: Throughput, recovery objectives and final cost
     status: not-yet-measured
 failureTest:
-  status: not-yet-run
-differently: []
-# interview: Pending live evidence
+  status: run
+  broke: An intentionally invalid CSV was rejected. The first valid CSV independently encountered DynamoDB-origin KMS Decrypt AccessDenied.
+  alerted: The DLQ alarm entered ALARM; application warnings and CloudTrail differentiated the validation error from the AWS API failure.
+  recovered: A table-, account- and service-scoped IAM repair enabled the original valid notification to succeed on retry without re-upload. The corrected invalid file uploaded as a distinct version was processed; the original failed record remained isolated for investigation.
+  evidence: https://github.com/lucien95/2026-12-aws-retail-file-processing/pull/5
+differently:
+  - Test service-mediated KMS permissions as part of the earliest live integration check.
+  - Add structured failure categories and notification routing for a production operator.
+  - Agree on business-level deduplication for corrected reports; preserve object-version-level idempotency in the ingestion layer.
+  - Measure recovery objectives and load under representative traffic before claiming production readiness.
+  - Define freshness and correctness SLOs, test restore and regional application recovery, and run representative load before claiming production readiness.
+  - Verify cleanup promptly once evidence and publication review are complete.
+interview:
+  pitch: I built an independent AWS retail lab for ingesting synthetic store CSV reports. Versioned S3 sends object events to SQS, which buffers workload and isolates repeated failures; Lambda validates and aggregates each version into DynamoDB using a conditional idempotent write. Private multi-AZ networking with gateway endpoints removes the need for NAT, while scoped IAM, customer-managed KMS keys, signed ZIPs and OIDC-based CI/CD protect access and delivery. Four uploads and one replay produced exactly three valid results; the invalid message reached the DLQ and an alarm fired. In a real test failure, CloudTrail showed missing DynamoDB-mediated KMS decrypt access, so I narrowed the IAM fix and observed the original message recover automatically. Encrypted replication provides object resilience, not complete application failover.
+  questions:
+    - q: Why put SQS between S3 and Lambda?
+      a: SQS buffers upload bursts and keeps failed work available for retry, and the DLQ isolates poison messages. Standard delivery is at least once and unordered, so the consumer uses conditional writes per object version.
+    - q: Why did DynamoDB reject a permitted PutItem?
+      a: The worker's role had the table action but lacked authorization to use the customer-managed table key through DynamoDB. CloudTrail confirmed the KMS denial, and a scoped fix allowed the original queued message to recover on retry.
+    - q: What is the actual cross-region resilience guarantee?
+      a: S3 asynchronously copies input object versions into Ohio using a regional key, and the test verified encrypted replication. SQS, Lambda and DynamoDB remain in Virginia, so failover and recovery time have not been tested.
 ---
 
-## How it was built
+## Architecture walkthrough: from delivery to data
 
-NOT YET EXECUTED in AWS. Local implementation and mock tests are separate from live evidence. Deployment is blocked until the sandbox bootstrap is configured and approved.
+The upper lane of the diagram is the delivery pipeline; the numbered amber arrows are the runtime path. I used both during live troubleshooting, because a successful Terraform apply is not proof that an application can actually process a file.
+
+1. **Foundation and CI.** A reusable sandbox provides encrypted remote state, locking, an OIDC provider, separate scoped plan/apply identities and a budget alert. Repository registration uses immutable owner/repository identity. Pull requests run Python tests, Terraform format/validation/mock tests, TFLint, Checkov/Trivy, Gitleaks and Actionlint/Zizmor. The plan workflow authenticates without static keys and writes one saved binary plan to private encrypted storage, exposing only action counts, addresses and its SHA-256. An approved protected main-branch apply checks the merged tree and plan hash before executing that artifact. AWS Signer separately signs an immutable Lambda ZIP before the workload plan; Lambda enforces a trusted signing configuration. The signing prerequisite was reviewed separately, not automatically triggered by every push.
+2. **Ingestion and buffering.** Private versioned S3 accepts synthetic CSVs containing store ID, SKU, quantity and unit price. A scoped ObjectCreated notification filtered to incoming CSVs goes to SQS. A notification is metadata, not file contents. The queue absorbs bursts, exposes overdue work and provides retries. I chose a five-message batch and a five-invocation event-source cap, 180-second visibility and a 25-second worker timeout. Failed batch items are reported individually; after five unsuccessful receives SQS isolates the message in its DLQ. Direct invocation would save a service, but not give this explicit backlog and redrive path.
+3. **Correctness.** Lambda retrieves the exact bucket/key/version, rejects unexpected events and malformed data, restricts the file to 1 MiB and 10,000 rows, and aggregates currency with Decimal. DynamoDB's partition key hashes the bucket, decoded key and version ID. A conditional PutItem prevents a second stored result even when two invocations race. Corrections get different identities; the lab does not claim exactly-once delivery or business-level replacement of report totals.
+4. **Security and network path.** Two private subnets in separate AZs use S3/DynamoDB gateway endpoint routes. HTTPS egress is limited to service prefix lists; no NAT or internet default route is needed. The Lambda service polls SQS outside the code's VPC path. A permissions boundary and resource-specific IAM actions constrain the worker; separate customer-managed keys protect input, results and logs. S3 decrypt is restricted through S3 and the bucket context; DynamoDB decrypt is restricted through DynamoDB and the exact table/account. Network reachability is not data authorization.
+5. **Resilience and operations.** S3 asynchronously replicates encrypted object versions to Ohio; Virginia hosts Lambda, SQS and DynamoDB, so this is object resilience, not full failover. CloudWatch tracks queue age and DLQ messages, the second alarm fires on one visible DLQ message within one minute. Logs, X-Ray and flow logs support investigation. For the lab no alarm notification action is configured.
+
+## Problems I encountered, and the engineering response
+
+**Guardrails and quotas.** The sandbox's original region guardrail initially prevented Virginia deployment. I used a targeted sandbox exception rather than widening unrelated regions. The first workload apply left 69 managed records: AWS rejected the resource group description and the regional Lambda quota prevented reserving five units on the function. I preserved the queue event-source cap of five, independently verified the healthy signed worker and repaired the taint state; a reviewed plan added the two remaining resources and made one in-place update, with no replacement. [Deployment repair](https://github.com/lucien95/2026-12-aws-retail-file-processing/pull/4).
+
+**Runtime authorization.** The initial valid CSV did not write to DynamoDB. CloudWatch recorded ClientError, separate from the deliberately invalid CSV's ValueError. CloudTrail showed a successful S3-origin Decrypt at 16:14:02 Eastern and AccessDenied through DynamoDB one second later. The worker could access the table but not its encrypted table key. A narrowly scoped KMS permission through DynamoDB for the exact results table and account fixed that gap. I simulated the policy, reviewed and applied the in-place change, then observed recovery on the original SQS message without re-uploading. [Scoped KMS repair](https://github.com/lucien95/2026-12-aws-retail-file-processing/pull/5).
+
+Four uploads and one replay yielded three correct records. I then walked through the S3 versions, queue and DLQ, Lambda trigger and IAM, private routes, table items, CloudWatch and CloudTrail directly in AWS. The evidence is sanitized and available in the repository. This is an independent reference lab, not a production availability or throughput benchmark.
+
+## Cost and operational follow-through
+
+I chose bounded serverless compute and gateway endpoints over persistently running infrastructure. The USD 5 monthly account budget is an alert, not a cap. The cleanup workflow previews and fingerprints the workload and signing resources, requires explicit review, then verifies both regions while retaining the shared foundation. Teardown and final cost remain pending; the case study will record the verified outcome.
+
+This project gave me a practical example of reliability engineering beyond provisioning: how to prevent duplicate results, isolate bad input, trace a service-mediated authorization failure, and make a controlled change. Production would need business-level correction handling, measured capacity, SLIs/SLOs, notification and redrive procedures, and rehearsed whole-application recovery.

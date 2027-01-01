@@ -14,3 +14,6 @@ More services, keys and usage costs; separate signing stage required. Terminal a
 
 ## Consequences
 Build locally and prove the new controls after separate approvals. Plan requires actual signed artifact version. Validate the bootstrap permissions (including replication, flow logs, signer and destroy operations), cost limits, and cleanup before deployment. No live evidence yet. 
+
+## Follow-up: deployed evidence
+The design was subsequently deployed and verified on December 30, 2026. See [case study](../case-study.md) and [live failure test](../failure-test.md) for observed results and limitations. Teardown awaits separate approval.

@@ -1,4 +1,6 @@
-# Current hardening review — local evidence only
+# Historical hardening review — December 29 local evidence
+
+This review preserves the predeployment decision record. The later deployed lab and live verification are documented in the [case study](case-study.md) and [failure test](failure-test.md). The findings and rationale below describe the local gate at that time.
 
 Production-style scope approved. The original ten Checkov controls have now either been implemented or replaced by their technically correct service control. The following 16 current gated findings remain; all approved for the exact resources listed in ADR 0006 on 2026-12-29 Eastern. They are limited to four design dispositions, not broad scanner disabling.
 

@@ -1,87 +1,36 @@
-# Runbook
+# Operating the AWS retail reference lab
 
-Status: **NOT YET EXECUTED**
+Current status: **deployed and tested December 30, 2026; teardown pending**. This is a personal sandbox, not an employer workload. Read the [engineering case study](case-study.md), the [observed failure test](failure-test.md) and [sanitized live evidence](evidence/live-validation.json) before repeating a test.
 
-## One-time repository setup (print these, then Lucien runs them)
+## Deploy without bypassing the reviewers
 
-Replace `<repo>` with the lab repository name. `120702469` is the GitHub user id of `lucien95`.
+The reusable sandbox foundation and exact repository OIDC registration are separate from this workload. Confirm the identity/account and approved region, then validate the local changes. Do not copy a role subject or account identifier from another repo.
 
-```sh
-# Masked repository settings from the private registration (identifiers, not static credentials)
-python3 tools/lab_settings.py gh-vars --repo lucien95/<repo>
+- Build the reproducible ZIP, review and apply the separate signing root, then sign and verify the immutable artifact version. See [signing-stage.md](signing-stage.md).
+- Open a PR that changes the infrastructure. Plan on the PR through the scoped OIDC role. The binary plan is stored privately in encrypted S3 for one day; the public comment includes only counts, resource addresses and SHA-256.
+- Review the plan and CI. Merge only after the exact changes are approved. Normal protected sandbox approval is required on the apply workflow. It verifies the merged tree matches the PR head and verifies the saved plan SHA-256 before applying it. A stale plan needs a new review, not a replan-and-apply shortcut.
+- Do not apply locally or commit state, live artifact IDs or credentials.
 
-# OIDC subject: include the branch, so lab-bootstrap's AWS roles can require main even for
-# environment jobs (repo:lucien95/<repo>:environment:sandbox:ref:refs/heads/main). `check` must pass
-# before the environments are created; it fails if the template is anything else.
-bash tools/oidc_subject.sh set lucien95/<repo>
-bash tools/oidc_subject.sh check lucien95/<repo>
+## Verify a running lab
 
-# "sandbox": apply and manual destroy wait for Lucien's approval; main branch only
-gh api -X PUT repos/lucien95/<repo>/environments/sandbox --input - <<'JSON'
-{"reviewers":[{"type":"User","id":120702469}],"prevent_self_review":false,
- "deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}
-JSON
-gh api -X POST repos/lucien95/<repo>/environments/sandbox/deployment-branch-policies -f name=main -f type=branch
+1. Check Resource Groups tag `lab=aws-retail-file-processing` in Virginia; Tag Editor or regional tagging API shows the Ohio resources too. Tag inventory is not a complete Terraform state count.
+2. S3 input bucket, Objects → incoming → test prefix → Show versions. Confirm input versions, default SSE-KMS, bucket key and CSV event notification. Verify block public access and the Ohio replication rule.
+3. SQS input queue: policy scopes S3 sender, visibility 180 seconds, DLQ maximum receives five. Check visible/in-flight counts; verify DLQ visible count and seven-day retention without receiving, purging or redriving messages merely to inspect.
+4. Lambda worker: enabled SQS event source, batch and maximum concurrency five, report batch item failures enabled; verify code signing Enforce, execution role/permissions boundary and service-mediated KMS conditions. VPC: two private subnets, HTTPS-only service prefix lists, gateway routes and no default internet/NAT route.
+5. DynamoDB result items: compare the exact expected version identities and aggregates. The validation replay must not add another result.
+6. CloudWatch: queue-age and DLQ alarm state; logs for validation and AWS API errors. Compare with CloudTrail event history for a denied service API call. Never assume every invocation ending with END/REPORT processed all messages successfully.
+7. Check the actual Ohio replica object version, encryption and replication status. A replica is not full application failover.
 
-# "sandbox-ttl": no reviewers, main only; usable only by the scheduled destroy (destroy-only identity)
-gh api -X PUT repos/lucien95/<repo>/environments/sandbox-ttl --input - <<'JSON'
-{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}
-JSON
-gh api -X POST repos/lucien95/<repo>/environments/sandbox-ttl/deployment-branch-policies -f name=main -f type=branch
+For a new exercise, obtain separate approval for synthetic writes and replay. Preserve the evidence first. Do not redrive a poison message until its failure is understood and corrected.
 
-# Let the teardown job open its PR
-gh api -X PUT repos/lucien95/<repo>/actions/permissions/workflow \
-  -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true
-```
+## Protected cleanup
 
-## Operate
+Workflow `.github/workflows/destroy.yml` requires deliberate manual dispatch from main. Its automatic scheduled destruction path is disabled; TTL is a reminder, not deletion authorization.
 
-- **Plan:** open a PR. plan.yml runs the plan with the plan identity.
-  - **Where the plan goes:** the saved plan is written to `plans/<slug>/<run-id>.tfplan` in the private
-    state bucket (S3 / GCS). Only the plan identity can write there and only the apply identity can read;
-    a lifecycle rule deletes it after 1 day.
-  - **What the PR sees:** one comment per cloud with **only** the action counts, the resource addresses
-    and the plan's SHA-256. No attribute values, account/project IDs or plan text appear in comments,
-    logs or artifacts, because the repository is public. Raw errors are not printed; reproduce privately.
-  - **To read the values:** download the object with the plan identity's access, or plan locally against
-    the sandbox with read-only credentials.
-- **Apply:** merge the PR (it must be up to date with main), then approve the `sandbox` deployment in the
-  apply run.
-  - **What apply checks:** that the merged tree equals the PR's head tree, and takes the run id and
-    SHA-256 from plan.yml's comment for that head commit. It downloads that object with the apply identity
-    and recomputes the SHA-256.
-  - **If the hash doesn't match, apply fails.** If it matches, it applies that file and nothing else.
-  - **If apply fails:** a stale plan (state changed since), a plan older than 1 day, or a PR that wasn't up
-    to date: open a new PR to re-plan. Infra changes pushed directly to main never apply.
-  - **Outputs:** apply logs are suppressed; only status is public. No real account, resource, or artifact identifiers are committed.
-- **Extend:** change `ttl` in `lab.json` in a PR, at most 14 days after `createdAt`
-  (tools/lab_meta.py and the Terraform precondition both reject more). Longer means a new lab.
-- **Destroy now:** use the two-stage preview/approved destroy/verify steps below.
-- **TTL reminder:** warn 24 h before expiration; automatic deletion is disabled for this full lab
-  until a safe both-stage destroy-only fallback is validated and explicitly approved. Never rely on
-  a scheduled GitHub workflow as the sole safeguard. No automatic public teardown PR.
+- First run mode `preview` after authorizing the workflow and sandbox gate. The runner reads the separate workload and signing state and produces destroy-only plans and a fingerprint. No resources are deleted.
+- Compare the inventory to the expected lab scope. It must exclude the reusable foundation, and any create/update or unexpected delete blocks approval. Review irreversible deletion of synthetic object versions, replica, results, logs, queued notification and signed artifact.
+- Only after separate approval for that fingerprint, dispatch mode `destroy` with the exact slug and expected fingerprint. Recheck the fingerprint and apply reviewed delete-only plan to workload first, signing second. If interrupted or any deletion fails, stop, inspect state and generate a new reviewed preview.
+- Verify empty workload and signing states and tagged inventories in both regions. Pending-deletion KMS keys and canceled signing profiles are reported separately: verify their status and complete deletion at the applicable time. Do not claim zero remaining active resources without evidence.
+- Record the cleanup date and dated cost observations, retaining the approved encrypted state foundation, budget and OIDC configuration unless separately authorized.
 
-## Lab-specific procedures
-
-NOT YET EXECUTED: how to check it works, where the dashboards are, and how to recover from the failure test.
-
-### Retail proof (planned)
-Upload app/sample-valid.csv to incoming/daily.csv after approval. Inspect DynamoDB for two rows, five units and revenue 37.00; record the exact version. Replay that event using the approved sandbox queue, verify the count remains one. Upload the invalid sample, observe DLQ and CloudWatch alarm. Capture evidence with timestamps. Upload corrected version. No cloud steps yet.
-
-### Encryption and teardown — planned
-The S3 input bucket defaults to the dedicated KMS key with S3 Bucket Keys. Use an approved uploader with scoped s3:PutObject and kms:GenerateDataKey (multipart also needs kms:Decrypt). Omitting encryption headers uses the default; if explicitly requesting SSE-KMS use the exact key ARN. Verify object encryption and version using an approved read-only check. Lambda decrypt is scoped to S3 and the input bucket encryption context. Terraform destroy schedules the customer key for deletion, with a minimum seven-day waiting period. Keep strict tag verification; it may fail while the key is PendingDeletion. Record the key state and deletion date with approved read-only access, separately verify other resources, and rerun teardown verification after permanent deletion. Never mark torn-down early.
-
-The input lifecycle rule aborts abandoned multipart uploads after one day, but preserves completed object versions until approved lab teardown. Before live use, verify the bootstrap destroy role can remove bucket notification/encryption/versioning/lifecycle controls as required by the provider; do not broaden permissions or bypass the deploy gate without review.
-
-Production-style prerequisites: complete AWS-only bootstrap with the dedicated sandbox and approved US East primary region, verify Signer permissions and separate signing root state, run approved signing job and review manifest. Main plan refuses an absent signed release. Confirm endpoints, encryption, replica object arrival, access/flow logs and unsigned-artifact rejection in sandbox. Keep strict teardown: destroy workload before artifact stage, verify both states and delayed KMS deletion, preserve evidence. Existing bootstrap destroy-role allowlist must be reviewed for all new resource/API delete operations; do not apply until compatible.
-
-Cost discipline approved: build, deploy only after explicit approved plan, prove synthetic integration, record and export evidence, request immediate same-session teardown approval, destroy workload and signing stage, verify both regional inventories and KMS pending deletion and final deletion. Use saved plans and scoped cleanup roles only, never blanket account sweeps or unapproved deletes. Bootstrap state/roles/budget are separate reusable infrastructure; their retention is a separate owner decision. Review exact cleanup API permissions before applying anything.
-
-### Same-session reviewed cleanup (supersedes the legacy teardown instructions above)
-1. Capture live synthetic sample results, event replay/duplicates, observed DLQ and alarm, signed-code and KMS/replica evidence, timings and relevant logs; keep data sanitized.
-2. From the approved main branch of this lab's repo, use Actions → destroy → Run workflow → mode preview. Protected sandbox approval allows read-only planning of both workload and signer states. The run summary shows delete counts, addresses and a 64-character inventory fingerprint. No raw plan, credentials, resource IDs or state are published.
-3. Review the resource set and approve this separately. Dispatch mode destroy with exact lab slug and reviewed fingerprint, then approve protected environment. The runner refreshes both states, rejects all non-delete actions, wrong account, foreign objects and changed deletion inventory, verifies saved plan file hashes, then applies its reviewed deletion scope workload first, signing second. A changed fingerprint forces a fresh preview. Never run a blanket account-wide destroy.
-4. Verify both states are empty and query tags in both Virginia and Ohio. If active/unknown resources remain, fail and investigate; if only keys pending deletion or canceled Signer records remain, record pending final verification without falsely claiming zero resources. Use mode verify to recheck later. KMS keys scheduled for deletion have a waiting period; record scheduled states and final observed absence.
-5. No automatic public PR after teardown. Atlas prepares documentation and case-study changes; Lucien approves publishing. Keep the hourly TTL warning as backstop; auto-delete TTL is disabled in this full lab until BOTH stage cleanup roles and explicit fallback approval are validated. Do not leave a workload running while waiting for this. The account-level bootstrap is separate.
-
-**Immutable OIDC and public-log gate:** New GitHub repositories use immutable owner/repository IDs. Register exactly one active repo via the private bootstrap registration helper and approve its reviewed trust plan. Keep cloud workflows disabled while reviewing repository settings. Use masked Actions secrets (not static AWS keys) for identifiers, including the state CMK ARN and privately reviewed signed release manifest. Never commit real AWS manifests or state.
+Full rationale: [case study](case-study.md). The production enhancements in that document are proposals, not implemented controls.
