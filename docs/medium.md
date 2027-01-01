@@ -1,3 +1,3 @@
-# Draft only: Reliable event-driven retail file processing on AWS
+# Medium companion
 
-NOT YET EXECUTED. Describe the business problem, queue and version-based idempotency decisions, demonstrated failure handling and evidence after deployment. Do not publish before Lucien approves.
+Published: [The valid CSV that failed: designing and hardening a reliable AWS retail pipeline](https://medium.com/@tanyilucien/the-valid-csv-that-failed-designing-and-hardening-a-reliable-aws-retail-pipeline-9a07bb19e3b7). The companion article uses the same corrected Lucidchart preview and explains the real KMS recovery, delivery decisions and production trade-offs. [Full engineering case study](case-study.md).
